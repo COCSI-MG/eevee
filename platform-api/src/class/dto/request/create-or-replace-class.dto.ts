@@ -29,12 +29,14 @@ export class CreateOrReplaceClassDto {
   @IsOptional()
   description: string;
 
-  @ApiProperty()
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({
+    type: [Number],
+    description: 'Omit to preserve enrollments on update; send [] to remove all students.',
+  })
   @IsNumber({}, { each: true })
   @Type(() => Number)
   @IsOptional()
-  students: number[];
+  students?: number[];
 
   @ApiPropertyOptional()
   @IsNumber()

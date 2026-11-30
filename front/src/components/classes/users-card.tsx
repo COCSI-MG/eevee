@@ -97,7 +97,7 @@ export default function UsersCard({
         }}
       >
         <PopoverTrigger asChild>
-          <Button variant="outline" className="w-full justify-start">
+          <Button type="button" variant="outline" className="w-full justify-start">
             <Plus className="mr-2 h-4 w-4" />
             Adicionar Usuários
           </Button>
@@ -156,10 +156,12 @@ export default function UsersCard({
             </h3>
             {selectedUsers.length > 0 && (
               <Button
+                type="button"
                 variant="ghost"
                 size="sm"
                 onClick={() => {
                   setSelectedUsers([]);
+                  onUsersSelectionChange([]);
                 }}
                 className="h-8 px-2 text-xs"
               >
@@ -193,6 +195,8 @@ export default function UsersCard({
                     </div>
                   </div>
                   <Button
+                    type="button"
+                    aria-label={`Remover ${User.name}`}
                     variant="ghost"
                     size="icon"
                     className="h-8 w-8"

@@ -120,14 +120,6 @@ export default function ClassEditPage() {
     },
     validationSchema: classUpsertSchema,
     onSubmit: (values) => {
-      if (isAdmin && values.students.length === 0) {
-        formik.setFieldError(
-          "students",
-          "Pelo menos um aluno deve ser selecionado"
-        );
-        return;
-      }
-
       const classData = { ...values };
       if (!isAdmin) {
         delete classData.teacherId;
@@ -293,10 +285,6 @@ export default function ClassEditPage() {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              {formik.errors.students && (
-                <div className="text-destructive">Nenhum aluno selecionado.</div>
-              )}
-
               {isAdmin ? (
                 <UsersCard
                   selectedUsers={selectedUsers}
