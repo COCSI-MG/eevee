@@ -29,11 +29,14 @@ export const DEFAULT_APPLICATION_FILE_CANDIDATES: readonly string[] = [
 
 export const APPLICATION_FILE_CANDIDATES_BY_WORKER: Partial<Record<WorkerType, readonly string[]>> = {
   [WorkerType.PYTHON_DEFAULT]: ["src/app.py", "app.py"],
+  [WorkerType.GO_DEFAULT]: ["src/app.go", "app.go"],
   [WorkerType.NODE_REACTJS_CYPRESS]: ["src/App.tsx", "src/App.jsx"],
   [WorkerType.NODE_NEXTJS_CYPRESS]: ["src/page.tsx", "src/page.jsx"],
 };
 
 export const SCHEDULING_APPLICATION_FILE_PATHS: readonly string[] = [
+  "app.go",
+  "src/app.go",
   "app.ts",
   "src/app.ts",
   "app.js",

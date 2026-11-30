@@ -37,6 +37,13 @@ export interface WorkerEditorConfig extends WorkerLanguageConfig {
 }
 
 const WORKER_EDITOR_CONFIG_REGISTRY: Record<WorkerType, WorkerEditorConfig> = {
+  [WorkerType.GO_DEFAULT]: {
+    editorLanguage: "go",
+    fileExtension: ".go",
+    defaultFileName: "app",
+    compilerPreset: null,
+    importCompletionPolicy: "none",
+  },
   [WorkerType.NODE_DEFAULT]: {
     editorLanguage: "typescript",
     fileExtension: ".ts",

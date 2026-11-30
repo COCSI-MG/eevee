@@ -145,6 +145,7 @@ export const TEMPLATE_TABLE_TEXT = {
 // Keeping labels equal to enum values for now (no UX change),
 // but centralized so future renames/translations are one-liners.
 export const WorkerTypeLabelMap: Record<WorkerType, string> = {
+  [WorkerType.GO_DEFAULT]: "Go",
   [WorkerType.NODE_DEFAULT]: WorkerType.NODE_DEFAULT,
   [WorkerType.JAVASCRIPT_DEFAULT]: WorkerType.JAVASCRIPT_DEFAULT,
   [WorkerType.NODE_NESTJS]: WorkerType.NODE_NESTJS,

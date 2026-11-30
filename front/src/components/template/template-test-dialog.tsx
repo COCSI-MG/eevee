@@ -71,7 +71,10 @@ export function TemplateTestDialog({
   const [confirmCloseOpen, setConfirmCloseOpen] = useState(false);
   const isJavascriptDefault = workerType === WorkerType.JAVASCRIPT_DEFAULT;
   const applicationLanguage = getWorkerLanguageConfig(workerType);
-  const applicationExtension = applicationLanguage.fileExtension.replace(/^\./, "");
+  const applicationExtension = applicationLanguage.fileExtension.replace(
+    /^\./,
+    "",
+  );
 
   const defaultAppContent =
     WorkerDefaultTemplateMap[workerType] ??
@@ -139,7 +142,8 @@ export function TemplateTestDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <FlaskConical className="h-5 w-5" />
-            Testar template <Tooltip message="Área específica para realização da validação dos templates de testes. Nada executado aqui será salvo, use a o campo de código de aplicação para testar o template." />
+            Testar template{" "}
+            <Tooltip message="Área específica para realização da validação dos templates de testes. Nada executado aqui será salvo, use a o campo de código de aplicação para testar o template." />
           </DialogTitle>
         </DialogHeader>
 
@@ -164,11 +168,17 @@ export function TemplateTestDialog({
               />
             </div>
             <p className="text-[11px] text-muted-foreground">
-              No seu teste, importe o app de{" "}
-              <code className="rounded bg-muted px-1">{"../src/app"}</code>{" "}
-              (caminho canônico) ou{" "}
-              <code className="rounded bg-muted px-1">{"./app"}</code>{" "}
-              (legado, mesmo diretório do teste).
+              {workerType === WorkerType.GO_DEFAULT ? (
+                "Use o mesmo package no código e no teste Go. Chame as funções diretamente, sem importar o arquivo app.go."
+              ) : (
+                <>
+                  No seu teste, importe o app de{" "}
+                  <code className="rounded bg-muted px-1">{"../src/app"}</code>{" "}
+                  (caminho canônico) ou{" "}
+                  <code className="rounded bg-muted px-1">{"./app"}</code>{" "}
+                  (legado, mesmo diretório do teste).
+                </>
+              )}
             </p>
           </div>
 
@@ -245,41 +255,48 @@ export function TemplateTestDialog({
               <p className="font-semibold">Falha ao executar o teste.</p>
               <p>
                 {error instanceof AxiosError
-                  ? error.response?.data?.message ??
+                  ? (error.response?.data?.message ??
                     error.message ??
-                    "Erro de rede ao chamar o backend."
+                    "Erro de rede ao chamar o backend.")
                   : error instanceof Error
                     ? error.message
                     : "Erro desconhecido."}
               </p>
-              <p className="text-xs text-destructive">
-                Causas comuns: (1) o pod não conseguiu pullar a imagem do
-                worker — verifique{" "}
-                <code className="rounded bg-background/30 px-1">
-                  {isJavascriptDefault
-                    ? "WORKER_IMAGE_JAVASCRIPT_DEFAULT"
-                    : "WORKER_IMAGE_NODE_DEFAULT"}
-                </code>{" "}
-                e{" "}
-                <code className="rounded bg-background/30 px-1">
-                  WORKER_BOOTSTRAP_IMAGE
-                </code>{" "}
-                no backend; (2) o teste referencia um módulo que não existe
-                no pod (ex.:{" "}
-                <code className="rounded bg-background/30 px-1">
-                  require(&quot;./isEven&quot;)
-                </code>{" "}
-                quando o app só está em{" "}
-                <code className="rounded bg-background/30 px-1">
-                  /app/src/app.{applicationExtension}
-                </code>
-                ); (3) o pod foi morto antes do Jest terminar (timeout).
-                Inspecione o pod com{" "}
-                <code className="rounded bg-background/30 px-1">
-                  kubectl describe pod
-                </code>{" "}
-                para detalhes.
-              </p>
+              {workerType === WorkerType.GO_DEFAULT ? (
+                <p className="text-xs text-destructive">
+                  Confira se o código e o teste usam o mesmo package e consulte
+                  os erros de compilação ou execução.
+                </p>
+              ) : (
+                <p className="text-xs text-destructive">
+                  Causas comuns: (1) o pod não conseguiu pullar a imagem do
+                  worker — verifique{" "}
+                  <code className="rounded bg-background/30 px-1">
+                    {isJavascriptDefault
+                      ? "WORKER_IMAGE_JAVASCRIPT_DEFAULT"
+                      : "WORKER_IMAGE_NODE_DEFAULT"}
+                  </code>{" "}
+                  e{" "}
+                  <code className="rounded bg-background/30 px-1">
+                    WORKER_BOOTSTRAP_IMAGE
+                  </code>{" "}
+                  no backend; (2) o teste referencia um módulo que não existe no
+                  pod (ex.:{" "}
+                  <code className="rounded bg-background/30 px-1">
+                    require(&quot;./isEven&quot;)
+                  </code>{" "}
+                  quando o app só está em{" "}
+                  <code className="rounded bg-background/30 px-1">
+                    /app/src/app.{applicationExtension}
+                  </code>
+                  ); (3) o pod foi morto antes do Jest terminar (timeout).
+                  Inspecione o pod com{" "}
+                  <code className="rounded bg-background/30 px-1">
+                    kubectl describe pod
+                  </code>{" "}
+                  para detalhes.
+                </p>
+              )}
             </CardContent>
           </Card>
         )}
@@ -417,7 +434,8 @@ function ParamField({
     return (
       <div className="space-y-1">
         <Label className="text-foreground">
-          {name} <span className="text-xs text-muted-foreground">(object JSON)</span>
+          {name}{" "}
+          <span className="text-xs text-muted-foreground">(object JSON)</span>
         </Label>
         <Textarea
           rows={3}

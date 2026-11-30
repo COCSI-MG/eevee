@@ -270,6 +270,7 @@ Runner. The grading pod's init container uses the full reference in
 
 ```yaml
 workerImages:
+  goDefault: ghcr.io/cocsi-mg/worker-go-default-img:latest
   bootstrap: ghcr.io/cocsi-mg/eevee-worker-bootstrap:latest
   nodeDefault: ghcr.io/cocsi-mg/worker-node-default-img:latest
   # ...

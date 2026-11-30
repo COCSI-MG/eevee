@@ -1,5 +1,50 @@
 # Harness incremental: prontidão, memória e desempenho do EEVEE
 
+
+## Worker Go — Issue #263 — 2026-11-30
+
+Contrato adicionado: `go_default` usa a estratégia de bootstrap existente, com
+fonte e testes em volumes separados. O trigger Go compõe um módulo temporário,
+executa `go test -json -count=1 -timeout=60s ./...` e emite o resumo de avaliação.
+Ad-hoc executa `go run .`. O deadline total de 120 segundos inclui compilação e
+instalação de módulos, abaixo do deadline padrão de 210 segundos do Job.
+
+Critérios de aceitação e cenários automatizados:
+
+- Fonte correta obtém todos os passes; resposta parcialmente correta mantém
+  passes e falhas separados. Erro de compilação, panic, nenhum teste e timeout
+  nunca resultam em aprovação de zero testes.
+- Testes de nível superior são contados uma vez, sem duplicar subtestes; skips
+  de nível superior falham. Arquivos `_test.go` enviados pelo aluno não aumentam
+  a nota. Templates e recursos do professor são materializados pelo bootstrap.
+- Workspace com múltiplos arquivos, módulo próprio, pacote auxiliar, recurso
+  textual e dependência com `replace` local funciona sem download externo.
+- Tipo selecionável nos formulários, starter `src/app.go`, template `TestAdd`,
+  linguagem Go no Monaco e preview de template com extensão `.go`.
+- Migração aditiva permite `go_default` nos enums de assignment e template,
+  preserva registros existentes e tolera reaplicação. Helm configura a imagem;
+  a publicação do worker precede o deploy do runner.
+
+Evidência local (fixtures sintéticas, sem escrita em produção): 12 cenários
+Go passaram, nativamente e na imagem Docker; smoke do bootstrap real com a
+imagem Go produziu 2/2 passes, 1/2 passes e erro de compilação 0/1. Suítes
+existentes: 497 testes da API, 103 do frontend e 44 do runner passaram. Builds
+de produção e typechecks dos três serviços passaram. Migração aplicada e
+reaplicada em PostgreSQL 16 descartável preservou um registro Python e aceitou
+um registro Go em cada coluna enum. `helm lint`, renderização do chart e
+`scripts/test-deploy-release.sh` passaram.
+
+Reprodução: [guia do worker Go](../../images/go-default/README.md) e workflow
+`go-worker.yaml`. A suíte Go inclui 8 execuções básicas, workspace/recursos,
+timeout, dependência local e parser/subtestes.
+
+Limitações: Minikube estava parado; o teste de despacho Kubernetes usa cliente
+simulado e o bootstrap/runtime foi validado com Docker. Não foi medida a
+latência no cluster, o download de módulos externos nem o fluxo autenticado
+completo no navegador. O editor oferece syntax highlighting, sem Go language
+server; cgo e helpers Go para parâmetros de templates ficam fora deste escopo.
+A publicação GHCR e o deploy aguardam o merge e não foram executados localmente.
+
 ## Reconciliação com as otimizações de listas — 2026-10-18
 
 A base agora inclui o dashboard leve de #369 e as otimizações de atividades

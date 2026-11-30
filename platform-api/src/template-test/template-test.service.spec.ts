@@ -29,6 +29,17 @@ describe('TemplateTestService', () => {
     );
   });
 
+  it('previews Go with .go source and preserves Go imports without TypeScript helpers', async () => {
+    const templateContent = 'package main\nimport "testing"\nfunc TestAdd(t *testing.T) {}';
+    await service.run({ classId: 1, workerType: WorkerType.GO_DEFAULT,
+      applicationFileContent: 'package main', templateContent,
+    });
+    expect(executionRequestService.execute.mock.calls[0][0].workerData).toMatchObject({
+      files: { 'app.go': 'package main' }, testFilesContent: [templateContent],
+    });
+    expect(Object.keys(executionRequestService.execute.mock.calls[0][0].workerData.files!)).toEqual(['app.go']);
+  });
+
   it('uses the assignment import paths and writes the application under src', async () => {
     await service.run({
       classId: 1,

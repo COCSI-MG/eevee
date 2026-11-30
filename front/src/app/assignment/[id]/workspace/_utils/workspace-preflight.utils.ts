@@ -163,6 +163,12 @@ function validateWorkerRequiredFiles(
   let reasonForFailure : FailureTypeWorker | null = null;
 
   switch (workerType) {
+    case WorkerType.GO_DEFAULT: {
+      if (!Object.keys(files).some((path) => path.endsWith('.go') && !path.endsWith('_test.go'))) {
+        return { ok: false, message: 'Arquivo Go ausente', details: ['Inclua um arquivo .go no workspace antes de executar.'] };
+      }
+      break;
+    }
     case WorkerType.JAVASCRIPT_DEFAULT: {
       const typescriptFile = Object.keys(files).find((path) => path.startsWith(SOURCE_DIRECTORY_PREFIX) && TYPESCRIPT_SOURCE_EXTENSION_REGEX.test(path));
 

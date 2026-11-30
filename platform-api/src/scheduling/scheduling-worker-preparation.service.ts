@@ -1,4 +1,4 @@
-import { mergeDependencies, splitDependencies } from 'src/utils/dependencies';
+import { mergeDependenciesForWorker, splitDependencies } from 'src/utils/dependencies';
 import { Injectable } from '@nestjs/common';
 import {
   buildTemplateVariablesModule,
@@ -44,7 +44,7 @@ export class SchedulingWorkerPreparationService {
     }
 
     const splitDependence = splitDependencies(assignment.dependencies);
-    const dependencies = mergeDependencies(splitDependence, baseWorkerData.dependencies);
+    const dependencies = mergeDependenciesForWorker(assignment.workerType, splitDependence, baseWorkerData.dependencies);
 
     const workerData = await this.workerPayloadBuilderService.build(
       assignment.workerType,

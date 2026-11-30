@@ -145,7 +145,8 @@ build-workers: \
 	build-worker-node-grpcjs \
 	build-worker-node-nextjs-cypress \
 	build-worker-react-cypress \
-	build-worker-python-default
+	build-worker-python-default \
+	build-worker-go-default
 
 push-workers: \
 	push-eevee-worker-bootstrap \
@@ -158,7 +159,8 @@ push-workers: \
 	push-worker-node-grpcjs \
 	push-worker-node-nextjs-cypress \
 	push-worker-react-cypress \
-	push-worker-python-default
+	push-worker-python-default \
+	push-worker-go-default
 
 rollout-restart:
 	@test -n "$(DEPLOYMENT)" || { echo "Usage: make rollout-restart DEPLOYMENT=<deployment-name>"; exit 1; }
@@ -303,3 +305,9 @@ build-worker-nestjs-postgresql:
 	docker build --build-arg WORKER=nest.js -f images/node/postgresql/Dockerfile -t $(GHCR_NAMESPACE)/worker-nestjs-postgresql-img:latest .
 push-worker-nestjs-postgresql:
 	docker push $(GHCR_NAMESPACE)/worker-nestjs-postgresql-img:latest
+
+.PHONY: build-worker-go-default push-worker-go-default
+build-worker-go-default:
+	docker build -t $(GHCR_NAMESPACE)/worker-go-default-img:latest images/go-default
+push-worker-go-default:
+	docker push $(GHCR_NAMESPACE)/worker-go-default-img:latest
