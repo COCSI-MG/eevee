@@ -133,11 +133,16 @@ export class ClassService {
         throw new ForbiddenException('Only admins can change the class teacher.');
       }
 
-      await this.classRepository.update(createClassDto.id, {
-        name: createClassDto.name,
-        description: createClassDto.description,
+      const changes = {
+        ...(createClassDto.name !== undefined ? { name: createClassDto.name } : {}),
+        ...(createClassDto.description !== undefined ? { description: createClassDto.description } : {}),
         ...(createClassDto.teacherId !== undefined ? { teacherId: createClassDto.teacherId } : {}),
-      });
+      };
+
+      // An enrollment-only PATCH has no columns to update on the class itself.
+      if (Object.keys(changes).length) {
+        await this.classRepository.update(createClassDto.id, changes);
+      }
 
       if (createClassDto.students) {
         await this.userClassService.deleteByClassId(createClassDto.id);
@@ -145,11 +150,7 @@ export class ClassService {
 
       const updatedClass = {
         ...existingClass,
-        ...{
-          name: createClassDto.name,
-          description: createClassDto.description,
-          teacherId: createClassDto.teacherId !== undefined ? createClassDto.teacherId : existingClass.teacherId,
-        },
+        ...changes,
       };
 
       newIdentifier = updatedClass;
@@ -165,7 +166,7 @@ export class ClassService {
       newIdentifier = savedClass;
     }
 
-    if (createClassDto.students) {
+    if (createClassDto.students?.length) {
       await this.userClassService.createMany(
         createClassDto.students.map((user) => ({
           userId: user,

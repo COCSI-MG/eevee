@@ -91,6 +91,19 @@ describe('ClassController', () => {
     });
   });
 
+  it('accepts creation of an empty class', async () => {
+    const dto = { name: 'Empty class', description: '', students: [] };
+    classService.createOrReplace.mockResolvedValue({ id: 5, users: [] });
+    await expect(controller.create(dto)).resolves.toEqual({ id: 5, users: [] });
+    expect(classService.createOrReplace).toHaveBeenCalledWith(dto);
+  });
+
+  it('passes an empty student array through to the update service', async () => {
+    const dto = { name: 'Empty class', description: '', students: [] };
+    await controller.update('9', dto);
+    expect(classService.createOrReplace).toHaveBeenCalledWith({ ...dto, id: 9 });
+  });
+
   it('delegates the lightweight options listing', async () => {
     classService.findOptions.mockResolvedValue([{ id: 1, name: 'Turma 1' }]);
 

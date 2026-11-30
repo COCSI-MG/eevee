@@ -58,6 +58,10 @@ jobs:
         env:
           EEVEE_TEST_DATABASE_URL: postgresql://harness:local-harness-only@127.0.0.1:5432/eevee_harness
         run: npm test -- --testRegex assignment-loading.integration-spec.ts
+      - name: Class enrollment integration harness
+        env:
+          EEVEE_TEST_DATABASE_URL: postgresql://harness:local-harness-only@127.0.0.1:5432/eevee_harness
+        run: npm test -- --testRegex class-enrollment.integration-spec.ts
       - name: Assignment performance comparison
         env:
           EEVEE_TEST_DATABASE_URL: postgresql://harness:local-harness-only@127.0.0.1:5432/eevee_harness

@@ -152,6 +152,30 @@ describe('ClassService', () => {
     ]);
   });
 
+  it.each([undefined, []])('creates an empty class with students=%j', async (students) => {
+    classRepository.create.mockImplementation((data) => data);
+    classRepository.save.mockResolvedValue({ id: 10, name: 'Empty class' });
+    const result = await service.createOrReplace({ name: 'Empty class', description: '', students });
+    expect(result).toEqual(expect.objectContaining({ id: 10, users: [] }));
+    expect(userClassService.createMany).not.toHaveBeenCalled();
+    expect(userClassService.deleteByClassId).not.toHaveBeenCalled();
+  });
+
+  it('clears all enrollment links when an existing class receives an empty array', async () => {
+    classRepository.findOne.mockResolvedValue({ id: 5, name: 'Existing class' });
+    await service.createOrReplace({ id: 5, name: 'Existing class', description: '', students: [] });
+    expect(userClassService.deleteByClassId).toHaveBeenCalledWith(5);
+    expect(userClassService.createMany).not.toHaveBeenCalled();
+  });
+
+  it('preserves enrollment links when students is omitted from an update', async () => {
+    classRepository.findOne.mockResolvedValue({ id: 5, name: 'Existing class' });
+    await service.createOrReplace({ id: 5, name: 'Renamed class', description: '' });
+    expect(classRepository.update).toHaveBeenCalledWith(5, expect.objectContaining({ name: 'Renamed class' }));
+    expect(userClassService.deleteByClassId).not.toHaveBeenCalled();
+    expect(userClassService.createMany).not.toHaveBeenCalled();
+  });
+
   it('updates an existing class and clears previous links', async () => {
     classRepository.findOne.mockResolvedValue({
       id: 5,
