@@ -38,3 +38,19 @@ export function mergeDependencies(...lists: (string[] | undefined)[]): string[] 
   return [...packages.values()];
 }
 
+
+/** Keep Go module paths out of the npm package-name parser. */
+export function mergeDependenciesForWorker(workerType: string, ...lists: (string[] | undefined)[]): string[] {
+  if (workerType !== 'go_default') return mergeDependencies(...lists);
+  const modules = new Map<string, string>();
+  for (const value of lists.flatMap((list) => list ?? [])) {
+    const requirement = value.trim();
+    if (!requirement) continue;
+    if (!/^[a-zA-Z0-9][a-zA-Z0-9./@+~_-]*$/.test(requirement)) {
+      throw new Error(`Módulo Go inválido: ${value}`);
+    }
+    const name = requirement.split('@')[0];
+    if (!modules.has(name)) modules.set(name, requirement);
+  }
+  return [...modules.values()];
+}

@@ -199,6 +199,8 @@ override the local defaults baked into worker.constants.ts.
   value: {{ include "eevee.latestWorkerImage" .Values.workerImages.nodeNextjsCypress | quote }}
 - name: WORKER_IMAGE_NODE_REACTJS_CYPRESS
   value: {{ include "eevee.latestWorkerImage" .Values.workerImages.nodeReactjsCypress | quote }}
+- name: WORKER_IMAGE_GO_DEFAULT
+  value: {{ include "eevee.latestWorkerImage" (.Values.workerImages.goDefault | default "ghcr.io/cocsi-mg/worker-go-default-img:latest") | quote }}
 - name: WORKER_IMAGE_PYTHON_DEFAULT
   value: {{ include "eevee.latestWorkerImage" (.Values.workerImages.pythonDefault | default "ghcr.io/cocsi-mg/worker-python-default-img:latest") | quote }}
 - name: WORKER_IMAGE_NODE_DEFAULT_POSTGRESQL

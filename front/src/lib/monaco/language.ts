@@ -28,6 +28,7 @@ const EXTENSION_LANGUAGE_MAP: Record<string, string> = {
   typescript: "typescript",
   javascript: "javascript",
   python: "python",
+  go: "go",
   sql: "sql",
   json: "json",
   css: "css",

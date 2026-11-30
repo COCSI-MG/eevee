@@ -1,4 +1,4 @@
-import { mergeDependencies } from 'src/utils/dependencies';
+import { mergeDependenciesForWorker } from 'src/utils/dependencies';
 import { Injectable } from '@nestjs/common';
 import { normalizeTemplateImportPaths } from 'src/utils/template-import-path.utils';
 import { CreateWorkerDto } from 'src/worker/dto/create-worker.dto';
@@ -7,6 +7,7 @@ import { WorkerTestFile } from 'src/worker/worker.interfaces';
 import { TemplateResourceService } from 'src/template/template-resource.service';
 
 export const WORKER_PATHS: Record<WorkerType,{ srcPath: string; testPath: string }> = {
+  [WorkerType.GO_DEFAULT]: { srcPath: '/app/src', testPath: '/app/test' },
   [WorkerType.NODE_DEFAULT]: { srcPath: '/app/src', testPath: '/app/test' },
   [WorkerType.JAVASCRIPT_DEFAULT]: { srcPath: '/app/src', testPath: '/app/test' },
   [WorkerType.NODE_GRPCJS]: { srcPath: '/app/src', testPath: '/app/test' },
@@ -51,7 +52,7 @@ export class WorkerPayloadBuilderService {
           ...(await this.templateResources.workerSnapshots(templateRelation.template.id)),
         );
 
-        const normalizedContent = normalizeTemplateImportPaths({
+        const normalizedContent = workerType === WorkerType.GO_DEFAULT ? content : normalizeTemplateImportPaths({
           content,
           srcPath,
           testPath,
@@ -79,7 +80,7 @@ export class WorkerPayloadBuilderService {
       ...baseWorkerData,
       testFilesContent: nonEmptyTestFilesContent,
       testFiles,
-      dependencies: mergeDependencies(dependencies),
+      dependencies: mergeDependenciesForWorker(workerType, dependencies),
       templateSnapshots,
       templateVariablesModuleContent:
         templateVariablesModuleContent ??

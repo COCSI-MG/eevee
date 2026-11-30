@@ -1,0 +1,41 @@
+name: Go worker
+
+on:
+  pull_request:
+    paths:
+      - 'images/go-default/**'
+      - 'images/worker-bootstrap/**'
+      - '.github/workflows/go-worker.yaml'
+  workflow_call:
+    inputs:
+      publish:
+        type: boolean
+        default: false
+
+jobs:
+  worker:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set image reference
+        run: echo "WORKER_IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/worker-go-default-img:latest" >> "$GITHUB_ENV"
+      - name: Build worker and bootstrap
+        run: |
+          docker build -t "$WORKER_IMAGE" images/go-default
+          docker build -t eevee-worker-bootstrap:latest images/worker-bootstrap
+      - name: Execution regression tests in the Go image
+        run: docker run --rm -v "$PWD/images/go-default:/tests:ro" -w /tests --entrypoint go "$WORKER_IMAGE" test -v trigger.go trigger_test.go
+      - name: Bootstrap and grading smoke tests
+        run: python3 images/go-default/smoke.py "$WORKER_IMAGE"
+      - uses: docker/login-action@v3
+        if: inputs.publish
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish Go worker
+        if: inputs.publish
+        run: docker push "$WORKER_IMAGE"

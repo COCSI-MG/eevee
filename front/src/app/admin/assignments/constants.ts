@@ -1,3 +1,27 @@
+export const DEFAULT_GO_ASSIGNMENT_TEMPLATE = `package main
+
+import "fmt"
+
+func Add(a, b int) int {
+    return a + b
+}
+
+func main() {
+    fmt.Println(Add(2, 3))
+}
+`;
+
+export const DEFAULT_GO_VALIDATION_SCRIPT = `package main
+
+import "testing"
+
+func TestAdd(t *testing.T) {
+    if got := Add(2, 3); got != 5 {
+        t.Fatalf("Add(2, 3) = %d; want 5", got)
+    }
+}
+`;
+
 import { WorkerType } from "@/app/interface/platform-api/worker";
 
 export const DEFAULT_ASSIGNMENT_TEMPLATE = `// PLEASE DONT RENAME THIS FUNCTION, THE TEST MAY FAIL
@@ -568,6 +592,7 @@ ${TEMPLATE_VARIABLES_SANITY_TEST.trim()}
 `;
 
 export const WorkerExibitionMap: Record<WorkerType, string> = {
+  [WorkerType.GO_DEFAULT]: "Go + go test",
   [WorkerType.NODE_DEFAULT]: WORKER_EXHIBITION_NODE_DEFAULT,
   [WorkerType.JAVASCRIPT_DEFAULT]: WORKER_EXHIBITION_JAVASCRIPT_DEFAULT,
   [WorkerType.NODE_NESTJS]: WORKER_EXHIBITION_NODE_NESTJS,
@@ -581,6 +606,7 @@ export const WorkerExibitionMap: Record<WorkerType, string> = {
 };
 
 export const WorkerDefaultTemplateMap: Record<WorkerType, string> = {
+  [WorkerType.GO_DEFAULT]: DEFAULT_GO_ASSIGNMENT_TEMPLATE,
   [WorkerType.NODE_DEFAULT]: DEFAULT_ASSIGNMENT_TEMPLATE,
   [WorkerType.JAVASCRIPT_DEFAULT]: DEFAULT_JAVASCRIPT_ASSIGNMENT_TEMPLATE,
   [WorkerType.NODE_NESTJS]: DEFAULT_NEST_JS_ASSIGNMENT_TEMPLATE,
@@ -594,6 +620,7 @@ export const WorkerDefaultTemplateMap: Record<WorkerType, string> = {
 };
 
 export const WorkerDefaultValidationScriptMap: Record<WorkerType, string> = {
+  [WorkerType.GO_DEFAULT]: DEFAULT_GO_VALIDATION_SCRIPT,
   [WorkerType.NODE_DEFAULT]: DEFAULT_VALIDATION_SCRIPT,
   [WorkerType.JAVASCRIPT_DEFAULT]: DEFAULT_JAVASCRIPT_VALIDATION_SCRIPT,
   [WorkerType.NODE_NESTJS]: DEFAULT_NEST_JS_VALIDATION_SCRIPT,
@@ -612,6 +639,7 @@ export const WorkerDefaultValidationScriptMap: Record<WorkerType, string> = {
  * - access typed template params via `./template-variables`
  */
 export const WorkerDefaultTemplateContentMap: Record<WorkerType, string> = {
+  [WorkerType.GO_DEFAULT]: DEFAULT_GO_VALIDATION_SCRIPT,
   [WorkerType.NODE_DEFAULT]: DEFAULT_TEMPLATE_CONTENT_NODE_DEFAULT,
   [WorkerType.JAVASCRIPT_DEFAULT]: DEFAULT_TEMPLATE_CONTENT_JAVASCRIPT_DEFAULT,
   [WorkerType.NODE_NESTJS]: DEFAULT_TEMPLATE_CONTENT_NODE_NESTJS,

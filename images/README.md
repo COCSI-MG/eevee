@@ -59,6 +59,8 @@ Atualmente, as imagens disponíveis suportam motores de execução baseados em N
 
 - [Python + pytest](./python-default/Dockerfile) - Imagem para execução de exercícios em Python, rodando os testes com pytest. O trigger emite um resumo compatível com o Jest consumido pelo Assignment Runner.
 
+- [Go + go test](./go-default/README.md) - Execução e avaliação de atividades Go, com editor, templates e testes da biblioteca padrão.
+
 ## Como Utilizar
 
 O [Makefile deste diretório](./Makefile) constrói as imagens e as carrega no

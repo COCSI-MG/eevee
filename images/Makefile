@@ -25,7 +25,7 @@ help:
 	@echo "  DOCKER_REGISTRY - Docker registry to push images (default: docker.io/library)"
 	@echo "  Worker images always use :latest"
 
-build-all: build-react build-nextjs build-node build-javascript-default build-node-teraorm build-nestjs build-grpc build-python-default build-bootstrap ## Build all worker Docker images (legacy)
+build-all: build-react build-nextjs build-node build-javascript-default build-node-teraorm build-nestjs build-grpc build-python-default build-go-default build-bootstrap ## Build all worker Docker images (legacy)
 
 build-react: ## Build the React Cypress worker Docker image
 	@echo "Building React Cypress worker Docker image..."
@@ -72,7 +72,7 @@ build-bootstrap: ## Build the worker-bootstrap Docker image
 	docker buildx build -t $(IMAGE_PREFIX)$(BOOTSTRAP_IMAGE):latest -f ./worker-bootstrap/Dockerfile ./worker-bootstrap
 	echo "worker-bootstrap Docker image built successfully."
 
-load-all: load-react load-nextjs load-node load-javascript-default load-node-teraorm load-nestjs load-grpc load-python-default load-bootstrap ## Load all worker Docker images into local Docker daemon
+load-all: load-react load-nextjs load-node load-javascript-default load-node-teraorm load-nestjs load-grpc load-python-default load-go-default load-bootstrap ## Load all worker Docker images into local Docker daemon
 
 load-react: ## Load the React Cypress worker Docker image into local Docker daemon
 	@echo "Loading React Cypress Worker Docker Image into minikube..."
@@ -146,6 +146,7 @@ clean: ## Remove Docker images from local Docker daemon
 	-docker rmi $(IMAGE_PREFIX)$(NODE_TERAORM_IMAGE):latest || true
 	-docker rmi $(IMAGE_PREFIX)$(NESTJS_IMAGE):latest || true
 	-docker rmi $(IMAGE_PREFIX)$(GRPC_IMAGE):latest || true
+	-docker rmi $(IMAGE_PREFIX)worker-go-default-img:latest || true
 	-docker rmi $(IMAGE_PREFIX)$(PYTHON_IMAGE):latest || true
 	-docker rmi $(IMAGE_PREFIX)$(BOOTSTRAP_IMAGE):latest || true
 	@echo "Docker images cleaned up."
@@ -159,6 +160,19 @@ clean-minikube: ## Remove Docker images from minikube
 	-minikube image rm $(IMAGE_PREFIX)$(NODE_TERAORM_IMAGE):latest || true
 	-minikube image rm $(IMAGE_PREFIX)$(NESTJS_IMAGE):latest || true
 	-minikube image rm $(IMAGE_PREFIX)$(GRPC_IMAGE):latest || true
+	-minikube image rm $(IMAGE_PREFIX)worker-go-default-img:latest || true
 	-minikube image rm $(IMAGE_PREFIX)$(PYTHON_IMAGE):latest || true
 	-minikube image rm $(IMAGE_PREFIX)$(BOOTSTRAP_IMAGE):latest || true
 	@echo "Docker images removed from minikube."
+
+.PHONY: build-go-default load-go-default rebuild-go-default test-go-default
+build-go-default: ## Build the Go worker Docker image
+	docker build -t $(IMAGE_PREFIX)worker-go-default-img:latest ./go-default
+
+load-go-default: ## Load the Go worker image into Minikube
+	minikube image load $(IMAGE_PREFIX)worker-go-default-img:latest
+
+rebuild-go-default: build-go-default load-go-default ## Build and load the Go worker
+
+test-go-default: ## Test Go execution and grading (requires Go)
+	cd go-default && GOTOOLCHAIN=local go test -v trigger.go trigger_test.go
