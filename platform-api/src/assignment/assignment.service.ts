@@ -1,4 +1,6 @@
 import { WorkerType } from 'src/worker/enum/worker-type.enum';
+import { assertClassActivityModule } from 'src/platform/modules/class-activity-modules';
+import { findEnabledPlatformModule } from 'src/platform/modules/module-registry';
 import { mergeDependencies, splitDependencies } from 'src/utils/dependencies';
 import {
   BadRequestException,
@@ -35,6 +37,7 @@ import { promises as fs } from 'fs';
 import * as path from 'path';
 import { Attempt } from 'src/attempt/entities/attempt.entity';
 import { readAttemptSource } from 'src/file-storage/source-storage';
+import { canonicalWorkerType } from 'src/worker/enum/worker-type.enum';
 import { AttemptStatus } from 'src/attempt/enums/attempt-status.enum';
 import { AssignmentUserAlert } from 'src/assignment-alert/entities/assignment-user-alert.entity';
 import { ListAssignmentsQueryDto } from './dto/list-assignments.query.dto';
@@ -51,6 +54,7 @@ import { UserRole } from 'src/user/user-role';
 import { ClassAccessService } from 'src/auth/class-access.service';
 import { ClassAssignmentSummaryDto } from './dto/class-assignment-summary.dto';
 import { AssignmentListItem } from './dto/assignment-list-item.dto';
+import { UserClass } from 'src/user-class/entities/user-class.entity';
 
 type ClassAssignmentSummaryUser = {
   userId: number;
@@ -123,7 +127,7 @@ export class AssignmentService {
     }
 
     const incompatible = found.filter(
-      (t) => t.workerType !== options.workerType,
+      (t) => canonicalWorkerType(t.workerType) !== canonicalWorkerType(options.workerType),
     );
     if (incompatible.length) {
       throw new ForbiddenException(
@@ -368,6 +372,7 @@ export class AssignmentService {
   }
 
   private async attachBoilerplate(assignment: Assignment) {
+    assignment.workerType = canonicalWorkerType(assignment.workerType);
     const boilerplateContent =
       await this.resolveStoredBoilerplateContent(assignment);
 
@@ -450,7 +455,15 @@ export class AssignmentService {
         `Class with id ${createAssignmentDto.classId} not found`,
       );
     }
-    await this.classAccess.assertTeacherAssignment(createAssignmentDto.classId);
+    const discipline = await this.classAccess.assertTeacherAssignment(createAssignmentDto.classId);
+    const activityModuleId = createAssignmentDto.activityModuleId ?? 'eevee';
+    assertClassActivityModule(discipline, activityModuleId);
+    if (createAssignmentDto.allowedExperiences && (createAssignmentDto.allowedExperiences.length !== 1 || createAssignmentDto.allowedExperiences[0] !== activityModuleId))
+      throw new BadRequestException('Cada atividade pertence a um único módulo.');
+    if (activityModuleId !== 'eevee') {
+      const module = findEnabledPlatformModule(activityModuleId, process.env.PLATFORM_MODULES_ENABLED, process.env.PLATFORM_MODULE_DEFINITIONS_JSON);
+      if (module?.taskType !== 'project') throw new BadRequestException('Este módulo não está habilitado para criar projetos.');
+    }
 
     const user = this.requestContextService.getUser();
 
@@ -466,6 +479,8 @@ export class AssignmentService {
       description: assignmentData.description,
       dependencies: this.normalizeDependencies(assignmentData.dependencies),
       maxAttempts: assignmentData.maxAttempts,
+      allowedExperiences: [activityModuleId],
+      activityModuleId,
       startDate,
       dueDate,
       allowCopyPaste: assignmentData.allowCopyPaste ?? false,
@@ -530,6 +545,7 @@ export class AssignmentService {
     const query = this.assignmentRepository
       .createQueryBuilder('assignment')
       .innerJoin('assignment.class', 'class')
+      .andWhere("assignment.activityModuleId = 'eevee'")
       .leftJoinAndSelect(
         'assignment.assignmentAttempts',
         'assignmentAttempts',
@@ -575,6 +591,7 @@ export class AssignmentService {
       .find({
         relationLoadStrategy: 'query',
         relations: ['assignmentAttempts', 'class', 'class.userClasses'],
+        where: { activityModuleId: 'eevee' },
       })
       .then((assignments) => this.presentAssignments(assignments));
   }
@@ -590,10 +607,10 @@ export class AssignmentService {
         classId: true,
       },
       ...(classId
-        ? { where: { classId } }
+        ? { where: { classId, activityModuleId: 'eevee' } }
         : user.role === UserRole.TEACHER
-          ? { where: { class: { teacherId: user.userId } } }
-          : {}),
+          ? { where: { class: { teacherId: user.userId }, activityModuleId: 'eevee' } }
+          : { where: { activityModuleId: 'eevee' } }),
       order: {
         id: 'ASC',
         title: 'ASC',
@@ -610,7 +627,8 @@ export class AssignmentService {
       throw new NotFoundException('Assignment not found');
 
     const qb = this.assignmentRepository
-      .createQueryBuilder('assignment');
+      .createQueryBuilder('assignment')
+      .andWhere("assignment.activityModuleId = 'eevee'");
 
     if (currentUser.role === UserRole.ADMIN) qb.withDeleted();
 
@@ -676,17 +694,17 @@ export class AssignmentService {
     return { data, meta: buildPaginationMeta(total, page, pageSize) };
   }
 
-  async findAssignmentsByClass(classId: number): Promise<ClassAssignmentSummaryDto[]> {
+  async findAssignmentsByClass(classId: number, includeModules = false): Promise<ClassAssignmentSummaryDto[]> {
     const user = this.requestContextService.getUser();
 
     await this.classAccess.assertClassAccess(classId);
 
-    const assignments = await this.findAssignmentSummaries(classId, user);
+    const assignments = await this.findAssignmentSummaries(classId, user, includeModules);
 
     return assignments.map((assignment) => this.toAssignmentSummaryDto(assignment, user.role));
   }
 
-  private async findAssignmentSummaries(classId: number, user: ClassAssignmentSummaryUser): Promise<ClassAssignmentSummaryRow[]> {
+  private async findAssignmentSummaries(classId: number, user: ClassAssignmentSummaryUser, includeModules = false): Promise<ClassAssignmentSummaryRow[]> {
     const query = this.assignmentRepository
       .createQueryBuilder('a')
       .select([
@@ -759,6 +777,8 @@ export class AssignmentService {
       query.andWhere('(a.startDate IS NULL OR a.startDate <= :now)', { now: new Date() });
     }
 
+    if (!includeModules) query.andWhere("a.activityModuleId = 'eevee'");
+
     return query.getRawMany<ClassAssignmentSummaryRow>();
   }
 
@@ -792,7 +812,7 @@ export class AssignmentService {
     return assignment;
   }
 
-  private createAssignmentDetailsQuery(id: number, includeMembers = false) {
+  private createAssignmentDetailsQuery(id: number) {
     return this.assignmentRepository
       .createQueryBuilder('assignment')
       .leftJoinAndSelect('assignment.class', 'class')
@@ -801,7 +821,6 @@ export class AssignmentService {
         relations: [
           'assignmentParams',
           'assignmentTemplates.template.templateParams',
-          ...(includeMembers ? ['class.userClasses'] : []),
         ],
       })
       .where('assignment.id = :id', { id });
@@ -813,11 +832,7 @@ export class AssignmentService {
     const user = this.requestContextService.getUser();
     const now = new Date();
 
-    const query = this.createAssignmentDetailsQuery(
-      id,
-      includeAttempts &&
-        (user.role === UserRole.ADMIN || user.role === UserRole.TEACHER),
-    )
+    const query = this.createAssignmentDetailsQuery(id)
       .leftJoinAndSelect('assignment.examAssignment', 'detailsExamAssignment')
       .leftJoinAndSelect('detailsExamAssignment.exam', 'detailsExam');
 
@@ -842,6 +857,17 @@ export class AssignmentService {
     const response = await query.getOne();
     if (!response) {
       throw new NotFoundException('Assignment not found');
+    }
+
+    // The class is joined already, so TypeORM does not hydrate its nested
+    // query-loaded memberships. Load staff memberships separately, preserving
+    // the response without multiplying them by attempts or template parameters.
+    if (includeAttempts && response.class &&
+        (user.role === UserRole.ADMIN || user.role === UserRole.TEACHER)) {
+      response.class.userClasses = await this.dataSource.getRepository(UserClass).find({
+        where: {classId: response.classId},
+        order: {id: 'ASC'},
+      });
     }
 
     if (includeAttempts) {
@@ -899,7 +925,11 @@ export class AssignmentService {
     }
   }
 
-  async update(id: number, updateAssignmentDto: UpdateAssignmentDto) {
+  async update(id: number, updateAssignmentDto: UpdateAssignmentDto, manager?: EntityManager) {
+    const assignmentRepo = manager?.getRepository(Assignment) ?? this.assignmentRepository;
+    const assignmentTemplateRepo = manager?.getRepository(AssignmentTemplate) ?? this.assignmentTemplateRepository;
+    const assignmentParamRepo = manager?.getRepository(AssignmentParam) ?? this.assignmentParamsRepository;
+    const templateParamRepo = manager?.getRepository(TemplateParam) ?? this.templateParamRepository;
     const {
       templates,
       boilerplateContent,
@@ -917,6 +947,11 @@ export class AssignmentService {
       throw new NotFoundException('Tarefa não encontrada');
     }
 
+    if (updateAssignmentDto.activityModuleId !== undefined && updateAssignmentDto.activityModuleId !== (assignment.activityModuleId ?? 'eevee'))
+      throw new BadRequestException('O tipo de uma atividade existente não pode ser alterado.');
+    assertClassActivityModule(await this.classAccess.assertTeacherAssignment(assignment.classId), assignment.activityModuleId ?? 'eevee');
+    if (updateAssignmentDto.allowedExperiences && (updateAssignmentDto.allowedExperiences.length !== 1 || updateAssignmentDto.allowedExperiences[0] !== (assignment.activityModuleId ?? 'eevee')))
+      throw new BadRequestException('Cada atividade pertence a um único módulo.');
     const parsedStartDate = this.parseOptionalDate(startDateValue);
     const parsedDueDate = this.parseOptionalDate(dueDateValue);
 
@@ -962,7 +997,7 @@ export class AssignmentService {
     });
 
     if (typeof resolvedBoilerplateContent === 'string') {
-      await this.assignmentRepository.update(assignment.id, {
+      await assignmentRepo.update(assignment.id, {
         boilerplateContent: resolvedBoilerplateContent,
       });
 
@@ -978,7 +1013,7 @@ export class AssignmentService {
     }
 
     if (Object.keys(dataToUpdate).length > 0)
-      await this.assignmentRepository.update(id, dataToUpdate);
+      await assignmentRepo.update(id, dataToUpdate);
 
     if (alertPolicy) {
       await this.assignmentAlertService.replaceRules(
@@ -988,8 +1023,7 @@ export class AssignmentService {
     }
 
     if (
-      updateAssignmentDto.templates &&
-      updateAssignmentDto.templates.length > 0
+      updateAssignmentDto.templates !== undefined
     ) {
       const effectiveWorkerType =
         dataToUpdate.workerType ?? assignment.workerType;
@@ -998,15 +1032,16 @@ export class AssignmentService {
         templates: updateAssignmentDto.templates,
         workerType: effectiveWorkerType,
         classId: assignment.classId,
-        templateParamRepo: this.templateParamRepository,
+        templateParamRepo,
+        templateRepo: manager?.getRepository(Template) ?? this.templateRepository,
       });
 
       const weights = this.normalizeTemplateWeights(
         updateAssignmentDto.templates,
       );
 
-      await this.assignmentTemplateRepository.delete({ assignmentId: id });
-      await this.assignmentParamsRepository.delete({ assignmentId: id });
+      await assignmentTemplateRepo.delete({ assignmentId: id });
+      await assignmentParamRepo.delete({ assignmentId: id });
 
       const assignmentTemplateEntities = updateAssignmentDto.templates.map(
         (template, i) => ({
@@ -1024,13 +1059,13 @@ export class AssignmentService {
             value: param.value,
           })),
       );
-      await this.assignmentTemplateRepository.save(assignmentTemplateEntities);
-      await this.assignmentParamsRepository.save(assignmentParamsEntities);
+      await assignmentTemplateRepo.save(assignmentTemplateEntities);
+      await assignmentParamRepo.save(assignmentParamsEntities);
     }
 
-    const updated = await this.assignmentRepository.findOne({ where: { id } });
+    const updated = await assignmentRepo.findOne({ where: { id } });
     if (!updated) return updated;
-    return (await this.presentAssignments([updated]))[0];
+    return (await this.presentAssignments([updated], manager))[0];
   }
 
   async remove(id: number) {

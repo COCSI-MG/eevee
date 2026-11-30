@@ -1,0 +1,31 @@
+{
+  "node": "v22.12.0",
+  "name": "@cocsi-mg/eevee-integration-module",
+  "version": "0.2.0",
+  "files": [
+    "LICENSE",
+    "README.md",
+    "dist/activity-client.d.ts",
+    "dist/activity-client.js",
+    "dist/activity.d.ts",
+    "dist/activity.js",
+    "dist/browser-session.d.ts",
+    "dist/browser-session.js",
+    "dist/client.d.ts",
+    "dist/client.js",
+    "dist/contracts.d.ts",
+    "dist/contracts.js",
+    "dist/index.d.ts",
+    "dist/index.js",
+    "dist/integration-manifest.d.ts",
+    "dist/integration-manifest.js",
+    "dist/legacy-assessment.d.ts",
+    "dist/legacy-assessment.js",
+    "integration-manifest.schema.json",
+    "package.json"
+  ],
+  "runtime": "passed",
+  "strictTypes": "passed",
+  "sourceCheckoutNeeded": false,
+  "publicationPerformed": false
+}

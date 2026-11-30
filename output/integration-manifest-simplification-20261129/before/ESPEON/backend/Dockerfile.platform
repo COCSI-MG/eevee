@@ -1,0 +1,29 @@
+# syntax=docker/dockerfile:1.7
+# Build with backend/ plus the named eevee context; copy only reviewed SDK sources.
+# @cocsi-mg packages come from GitHub Packages; pass a read:packages token as a BuildKit secret (never a build arg).
+FROM node:24-bookworm-slim AS dependencies
+WORKDIR /app/ESPEON/backend
+COPY --from=eevee packages/tsconfig.base.json /app/eevee/packages/tsconfig.base.json
+COPY --from=eevee packages/learning-module-contracts/package.json packages/learning-module-contracts/package-lock.json packages/learning-module-contracts/tsconfig.json /app/eevee/packages/learning-module-contracts/
+COPY --from=eevee packages/learning-module-contracts/src /app/eevee/packages/learning-module-contracts/src
+COPY --from=eevee packages/learning-module-contracts/scripts /app/eevee/packages/learning-module-contracts/scripts
+RUN cd /app/eevee/packages/learning-module-contracts && npm ci && npm run build
+RUN apt-get update && apt-get install -y --no-install-recommends python3 make g++ && rm -rf /var/lib/apt/lists/*
+COPY .npmrc package.json package-lock.json ./
+RUN --mount=type=secret,id=github_packages_token,required=true \
+    NODE_AUTH_TOKEN="$(cat /run/secrets/github_packages_token)" \
+    npm_config_userconfig=/tmp/auth.npmrc \
+    sh -c 'printf "//npm.pkg.github.com/:_authToken=\${NODE_AUTH_TOKEN}\n" > /tmp/auth.npmrc && npm ci --omit=dev && rm -f /tmp/auth.npmrc'
+
+FROM node:24-bookworm-slim AS espeon-platform
+WORKDIR /app/ESPEON/backend
+COPY --from=dependencies /app/eevee/packages/learning-module-contracts/package.json /app/eevee/packages/learning-module-contracts/package.json
+COPY --from=dependencies /app/eevee/packages/learning-module-contracts/dist /app/eevee/packages/learning-module-contracts/dist
+COPY --from=dependencies /app/eevee/packages/learning-module-contracts/integration-manifest.schema.json /app/eevee/packages/learning-module-contracts/integration-manifest.schema.json
+COPY --from=dependencies --chown=node:node /app/ESPEON/backend/node_modules ./node_modules
+COPY --chown=node:node package.json package-lock.json ./
+COPY --chown=node:node source ./source
+USER node
+EXPOSE 3000 3001
+CMD ["node", "source/index.js"]
+

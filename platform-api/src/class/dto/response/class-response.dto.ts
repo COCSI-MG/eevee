@@ -12,6 +12,8 @@ export class ClassResponseDto
 
   @ApiProperty()
   description: string;
+  @ApiProperty({ type: [String] })
+  activityModules: string[];
   @ApiProperty({ required: false, nullable: true })
   teacherId?: number | null;
   @ApiProperty({ required: false, nullable: true })

@@ -89,6 +89,42 @@ export class Store {
     return join(this.scopeDirectory(scope), "blobs", requireDigest(id));
   }
 
+  private editingLease(scope: string): { owner: string; experience: string; expiresAt: number } | null {
+    const file = join(this.scopeDirectory(scope), 'editor-lease.json');
+    if (!existsSync(file)) return null;
+    try {
+      const lease = JSON.parse(readFileSync(file, 'utf8'));
+      if (!lease || typeof lease.owner !== 'string' || !/^[a-f0-9-]{36}$/i.test(lease.owner) || !['eevee','ninetails'].includes(lease.experience) || !Number.isSafeInteger(lease.expiresAt)) fail(503, 'Editing lease unavailable');
+      return lease;
+    } catch { fail(503, 'Editing lease unavailable'); }
+  }
+
+  acquireEditingLease(scope: string, owner: unknown, experience: unknown, ttlSeconds: unknown, now = Date.now()) {
+    if (typeof owner !== 'string' || !/^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(owner) || typeof experience !== 'string' || !['eevee','ninetails'].includes(experience) || !Number.isSafeInteger(ttlSeconds) || Number(ttlSeconds) < 15 || Number(ttlSeconds) > 120) fail(400, 'Invalid editing lease');
+    const existing = this.editingLease(scope);
+    if (existing && existing.expiresAt > now && (existing.owner !== owner || existing.experience !== experience)) fail(409, 'Workspace open in another editor');
+    const lease = { owner, experience: String(experience), expiresAt: now + Number(ttlSeconds) * 1000 };
+    atomic(join(this.scopeDirectory(scope), 'editor-lease.json'), Buffer.from(JSON.stringify(lease)));
+    return { experience: lease.experience, expiresAt: lease.expiresAt };
+  }
+
+  releaseEditingLease(scope: string, owner: unknown, now = Date.now()) {
+    if (typeof owner !== 'string' || !/^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(owner)) fail(400, 'Invalid editing lease');
+    const existing = this.editingLease(scope);
+    if (existing && existing.expiresAt > now && existing.owner !== owner) fail(409, 'Workspace open in another editor');
+    if (existing) atomic(join(this.scopeDirectory(scope), 'editor-lease.json'), Buffer.from(JSON.stringify({ ...existing, expiresAt: 0 })));
+    return { released: true };
+  }
+
+  assertEditingLease(scope: string, owner?: string, now = Date.now()): void {
+    const lease = this.editingLease(scope);
+    if (lease && lease.expiresAt > now && owner !== lease.owner) fail(409, 'Workspace open in another editor');
+    // Updated EEVEE clients establish/renew their writer lease in the same
+    // synchronous turn as the CAS save. Legacy clients are still denied while
+    // another experience holds a live lease.
+    if (owner && (!lease || lease.expiresAt <= now || lease.experience === 'eevee')) this.acquireEditingLease(scope, owner, 'eevee', 90, now);
+  }
+
   putBlob(scope: string, id: string, bytes: Buffer): BlobReceipt {
     if (bytes.length > this.limits.maxFileBytes) fail(413, "File exceeds byte limit");
     if (hash(bytes) !== requireDigest(id)) fail(422, "Digest mismatch");

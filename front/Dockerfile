@@ -36,6 +36,15 @@ ENV NEXT_PUBLIC_API_URL=__RUNTIME_NEXT_PUBLIC_API_URL__
 ENV APP_ENV=__RUNTIME_APP_ENV__
 
 COPY front/package*.json ./
+COPY packages/tsconfig.base.json /usr/packages/tsconfig.base.json
+COPY packages/integration-module /usr/packages/integration-module
+COPY packages/design-tokens /usr/packages/design-tokens
+COPY packages/platform-ui /usr/packages/platform-ui
+COPY packages/learning-workspace /usr/packages/learning-workspace
+RUN cd /usr/packages/integration-module && npm ci --no-audit --no-fund && npm run build
+RUN cd /usr/packages/design-tokens && npm ci --no-audit --no-fund && npm run build
+RUN cd /usr/packages/platform-ui && npm ci --no-audit --no-fund && npm run build
+RUN cd /usr/packages/learning-workspace && npm ci --no-audit --no-fund && npm run build
 
 RUN npm ci
 
@@ -58,13 +67,16 @@ RUN addgroup -S nodejs && \
     adduser -S eevee -G nodejs
 
 COPY front/package*.json ./
+COPY --from=builder /usr/packages/integration-module/package.json /usr/packages/integration-module/package.json
+COPY --from=builder /usr/packages/integration-module/dist /usr/packages/integration-module/dist
+COPY --from=builder /usr/packages/integration-module/integration-manifest.schema.json /usr/packages/integration-module/integration-manifest.schema.json
 
 RUN npm ci --omit=dev && rm -rf node_modules/@codesandbox/sandpack-client/sandpack
 
 COPY --from=builder --chown=eevee:nodejs /usr/app/.next ./.next
 COPY --from=builder --chown=eevee:nodejs /usr/app/public ./public
 COPY --from=builder --chown=eevee:nodejs /usr/app/packages ./packages
-COPY --from=builder --chown=eevee:nodejs /usr/app/next.config.ts ./next.config.ts
+COPY --from=builder --chown=eevee:nodejs /usr/app/next.config.mjs ./next.config.mjs
 
 COPY --chown=eevee:nodejs front/docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 # Strip any CR so a CRLF checkout doesn't leave `\r` in the shebang, which

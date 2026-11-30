@@ -13,5 +13,6 @@ import { LearningActivityService } from './learning-activity.service';
   ],
   controllers: [LearningActivityController],
   providers: [LearningActivityService],
+  exports: [LearningActivityService],
 })
 export class LearningActivityModule {}

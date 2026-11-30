@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "integrations": [
+    {
+      "manifest": "manifests/ninetails.json",
+      "enabled": true,
+      "backendOrigins": {
+        "release": "http://ninetails-app.ninetails.svc:3100"
+      },
+      "local": {
+        "port": 3100
+      }
+    },
+    {
+      "manifest": "manifests/espeon.json",
+      "enabled": true,
+      "backendOrigins": {
+        "release": "http://espeon-backend-service.{{ .Release.Namespace }}.svc:3000"
+      },
+      "releaseRouting": {
+        "frontendService": "espeon-frontend-service",
+        "frontendPort": 80,
+        "backendService": "espeon-backend-service",
+        "backendPort": 3000,
+        "websocketPort": 3001
+      },
+      "local": {
+        "frontendPort": 5173,
+        "backendPort": 3200,
+        "websocketPort": 3201,
+        "preservePrefix": false
+      }
+    },
+    {
+      "manifest": "manifests/learning-exercises.json",
+      "enabled": true,
+      "backendOrigins": {
+        "release": "http://learning-exercises-service.{{ .Release.Namespace }}.svc:3202"
+      },
+      "releaseRouting": {
+        "frontendService": "learning-exercises-service",
+        "frontendPort": 3202,
+        "backendService": "learning-exercises-service",
+        "backendPort": 3202
+      },
+      "local": {
+        "port": 3202
+      }
+    }
+  ]
+}

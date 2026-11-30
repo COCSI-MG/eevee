@@ -2,6 +2,7 @@ import { UserRole } from 'src/user/user-role';
 import { ClassAccessService } from 'src/auth/class-access.service';
 import {
   BadRequestException,
+  ConflictException,
   NotFoundException,
   UnprocessableEntityException,
 } from '@nestjs/common';
@@ -289,7 +290,7 @@ describe('SchedulingService', () => {
     expect(schedulingQueue.add).not.toHaveBeenCalled();
   });
 
-  it('returns existing preview run when one is already active', async () => {
+  it.each([undefined, false])('keeps legacy active-preview reuse when requireFreshPreview is %s', async requireFreshPreview => {
     assignmentService.findOne.mockResolvedValue({
       id: 10,
       workerType: WorkerType.NODE_DEFAULT,
@@ -305,9 +306,13 @@ describe('SchedulingService', () => {
       assignmentId: 10,
       applicationFileContent: '',
       files: { 'src/index.ts': 'content' },
+      ...(requireFreshPreview === undefined ? {} : { requireFreshPreview }),
     });
 
     expect(schedulingPreviewRunRepository.save).not.toHaveBeenCalled();
+    expect(schedulingPreviewRunRepository.update).not.toHaveBeenCalled();
+    expect(schedulingQueue.add).not.toHaveBeenCalled();
+    expect(schedulingWorkerPreparationService.prepare).not.toHaveBeenCalled();
     expect(assignmentService.assertSubmissionOpen).not.toHaveBeenCalled();
     expect(result).toEqual(
       expect.objectContaining({
@@ -315,6 +320,28 @@ describe('SchedulingService', () => {
       }),
     );
   });
+
+  it.each([SchedulingPreviewRunStatus.PENDING, SchedulingPreviewRunStatus.RUNNING])(
+    'rejects a required fresh preview instead of returning an older %s run',
+    async status => {
+      assignmentService.findOne.mockResolvedValue({ id: 10, workerType: WorkerType.NODE_DEFAULT } as never);
+      const previous = { id: 99, assignmentId: 10, userId: 42, status, report: 'Older synthetic preview', createdAt: new Date('2026-01-01T00:00:00Z') };
+      schedulingPreviewRunRepository.findOne.mockResolvedValue(previous as never);
+      await expect(service.createPreviewRun({
+        assignmentId: 10,
+        applicationFileContent: '',
+        files: { 'src/index.ts': 'const updatedSource = true;' },
+        requireFreshPreview: true,
+      })).rejects.toBeInstanceOf(ConflictException);
+      expect(assignmentService.findOne).toHaveBeenCalledWith(10, false);
+      expect(schedulingPreviewRunRepository.save).not.toHaveBeenCalled();
+      expect(schedulingPreviewRunRepository.update).not.toHaveBeenCalled();
+      expect(schedulingWorkerPreparationService.prepare).not.toHaveBeenCalled();
+      expect(schedulingQueue.add).not.toHaveBeenCalled();
+      expect(executionRequestService.execute).not.toHaveBeenCalled();
+      expect(previous).toEqual({ id: 99, assignmentId: 10, userId: 42, status, report: 'Older synthetic preview', createdAt: new Date('2026-01-01T00:00:00Z') });
+    },
+  );
 
   it('prepares and enqueues a preview directly for Assignment Runner', async () => {
     assignmentService.findOne.mockResolvedValue({

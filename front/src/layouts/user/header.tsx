@@ -27,6 +27,9 @@ export function Header() {
             >
               Turmas
             </Link>
+            <Link href="/modules" className="text-sidebar-foreground hover:text-sidebar-primary transition-colors">
+              Módulos
+            </Link>
             <Button
               onClick={logout}
               variant="outline"

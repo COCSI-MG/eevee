@@ -1,0 +1,8 @@
+{
+  "eeveeNode": "v22.12.0",
+  "ninetailsNode": "v24.22.3",
+  "reachableModule": "ready",
+  "stoppedModule": "unavailable",
+  "coreUnaffected": true,
+  "frontendProxyUsed": false
+}

@@ -67,6 +67,8 @@ spec:
         - name: code
           configMap:
             name: source-storage
+            # start-local.cjs supplies items for service JS and the shared
+            # package's package.json/dist under /app/node_modules.
         - name: data
           persistentVolumeClaim:
             claimName: eevee-student-source

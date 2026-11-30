@@ -4,10 +4,14 @@
   "private": true,
   "type": "commonjs",
   "scripts": {
-    "build": "tsc -p ../packages/execution-contracts/tsconfig.json && npm run build:service",
+    "build": "tsc -p ../packages/execution-contracts/tsconfig.json && npm --prefix ../packages/file-storage run build && npm run build:service",
     "build:service": "tsc -p tsconfig.json",
     "start": "node dist/server.js",
-    "test": "npm run build && node --test *.test.cjs"
+    "test": "npm run build && node --test *.test.cjs",
+    "test:local-launcher": "npm run build && node --test ../infrastructure/file-storage/runtime-bundle.test.cjs"
+  },
+  "dependencies": {
+    "@cocsi-mg/eevee-file-storage": "file:../packages/file-storage"
   },
   "devDependencies": {
     "@eevee/execution-contracts": "file:../packages/execution-contracts",

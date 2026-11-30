@@ -2,4 +2,11 @@
 **/dist
 **/coverage
 .git
-.env
+**/.env*
+**/.eevee-state
+**/.state
+**/.next
+**/*.log
+**/uploads
+**/assignments-upload
+**/templates-upload

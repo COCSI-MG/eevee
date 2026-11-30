@@ -1,0 +1,25 @@
+{{- if .Values.platformApi.enabled }}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: eevee-migrations-{{ .Release.Revision }}
+  labels:
+    {{- include "eevee.labels" . | nindent 4 }}
+spec:
+  backoffLimit: 2
+  ttlSecondsAfterFinished: 86400
+  template:
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      {{- include "eevee.imagePullSecrets" . | nindent 6 }}
+      containers:
+        - name: migrate
+          image: "{{ .Values.platformApi.image.repository }}:{{ .Values.platformApi.image.tag }}"
+          command: [node, node_modules/typeorm/cli.js, migration:run, -d, dist/runtime-data-source.js]
+          env:
+            {{- include "eevee.appEnv" . | nindent 12 }}
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { cpu: "1", memory: 512Mi }
+{{- end }}

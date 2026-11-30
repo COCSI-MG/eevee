@@ -1,0 +1,399 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-11-19T14:28:23.170Z",
+  "node": "v24.22.3",
+  "publicationPerformed": false,
+  "networkRequired": false,
+  "packageCount": 8,
+  "packages": [
+    {
+      "directory": "packages/design-tokens",
+      "name": "@cocsi-mg/eevee-design-tokens",
+      "version": "0.2.0",
+      "tier": "foundation",
+      "private": false,
+      "publishableManifest": true,
+      "status": "passed",
+      "build": {
+        "status": "passed",
+        "compiler": "packages/design-tokens/node_modules/typescript/bin/tsc"
+      },
+      "typecheck": {
+        "status": "passed"
+      },
+      "tests": {
+        "status": "passed",
+        "files": [
+          "test/tokens.test.mjs"
+        ],
+        "total": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      "artifact": {
+        "filename": "cocsi-mg-eevee-design-tokens-0.2.0.tgz",
+        "size": 3041,
+        "integrity": "sha512-A6ybEFMY0IrwoKo4kJndG74lxeKhgU4d3aCgAzWiBg9A4rQnEbZrb/+oal5wLzwxvl3nQeD/bTcKUUhIUyZZ7w==",
+        "sha512": "A6ybEFMY0IrwoKo4kJndG74lxeKhgU4d3aCgAzWiBg9A4rQnEbZrb/+oal5wLzwxvl3nQeD/bTcKUUhIUyZZ7w==",
+        "shasum": "62b355bd0148ed4ad6d3f83bf3c8266bbd2d90d4",
+        "files": [
+          "README.md",
+          "dist/index.d.ts",
+          "dist/index.js",
+          "dist/index.js.map",
+          "dist/tokens.css",
+          "dist/tokens.d.ts",
+          "dist/tokens.js",
+          "dist/tokens.js.map",
+          "package.json"
+        ],
+        "sourceManifestUnchanged": true,
+        "devDependenciesRemoved": true,
+        "lifecycleScriptsRemoved": true
+      }
+    },
+    {
+      "directory": "packages/execution-contracts",
+      "name": "@eevee/execution-contracts",
+      "version": "0.1.0",
+      "tier": "foundation",
+      "private": true,
+      "publishableManifest": false,
+      "status": "passed",
+      "build": {
+        "status": "passed",
+        "compiler": "packages/execution-contracts/node_modules/typescript/bin/tsc"
+      },
+      "typecheck": {
+        "status": "passed"
+      },
+      "tests": {
+        "status": "not-defined",
+        "files": [],
+        "total": 0,
+        "passed": 0,
+        "note": "This package declares no existing node:test suite; build/types and packed-consumer checks still apply."
+      },
+      "artifact": {
+        "filename": "eevee-execution-contracts-0.1.0.tgz",
+        "size": 1006,
+        "integrity": "sha512-ZnWhsYu5v32/Vfh4tE/3dIrW0yq31sgtUDIgxpa7emmCD3940XwQYvt43V3RAs2evJlP89tujTs1+vnJ0DDuDg==",
+        "sha512": "ZnWhsYu5v32/Vfh4tE/3dIrW0yq31sgtUDIgxpa7emmCD3940XwQYvt43V3RAs2evJlP89tujTs1+vnJ0DDuDg==",
+        "shasum": "d2001155538ea1515c4a1bed27fb212f6be7a8c2",
+        "files": [
+          "dist/index.d.ts",
+          "dist/index.js",
+          "package.json"
+        ],
+        "sourceManifestUnchanged": true,
+        "devDependenciesRemoved": true,
+        "lifecycleScriptsRemoved": true
+      }
+    },
+    {
+      "directory": "packages/file-storage",
+      "name": "@cocsi-mg/eevee-file-storage",
+      "version": "0.1.0",
+      "tier": "foundation",
+      "private": false,
+      "publishableManifest": true,
+      "status": "passed",
+      "build": {
+        "status": "passed",
+        "compiler": "packages/file-storage/node_modules/typescript/bin/tsc"
+      },
+      "typecheck": {
+        "status": "passed"
+      },
+      "tests": {
+        "status": "passed",
+        "files": [
+          "test/grants.test.cjs"
+        ],
+        "total": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      "artifact": {
+        "filename": "cocsi-mg-eevee-file-storage-0.1.0.tgz",
+        "size": 3100,
+        "integrity": "sha512-TfYc+ivqCJT6VWAWQfqZZURd4jJ6e2V5MY5Ftut4l/yZG3Xia9Pb8ZOnx2hNlcjDYYwCY2BVwNpIgwIOwMSthQ==",
+        "sha512": "TfYc+ivqCJT6VWAWQfqZZURd4jJ6e2V5MY5Ftut4l/yZG3Xia9Pb8ZOnx2hNlcjDYYwCY2BVwNpIgwIOwMSthQ==",
+        "shasum": "3770e2e961f3c58c178b507ee0412dc24109c11a",
+        "files": [
+          "README.md",
+          "dist/contracts.d.ts",
+          "dist/contracts.js",
+          "dist/grants.d.ts",
+          "dist/grants.js",
+          "dist/index.d.ts",
+          "dist/index.js",
+          "package.json"
+        ],
+        "sourceManifestUnchanged": true,
+        "devDependenciesRemoved": true,
+        "lifecycleScriptsRemoved": true
+      }
+    },
+    {
+      "directory": "packages/learning-module-contracts",
+      "name": "@cocsi-mg/eevee-learning-module-contracts",
+      "version": "0.1.0",
+      "tier": "foundation",
+      "private": false,
+      "publishableManifest": true,
+      "status": "passed",
+      "build": {
+        "status": "passed",
+        "compiler": "packages/learning-module-contracts/node_modules/typescript/bin/tsc"
+      },
+      "typecheck": {
+        "status": "passed"
+      },
+      "tests": {
+        "status": "passed",
+        "files": [
+          "test/client.test.cjs"
+        ],
+        "total": 4,
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0
+      },
+      "artifact": {
+        "filename": "cocsi-mg-eevee-learning-module-contracts-0.1.0.tgz",
+        "size": 3588,
+        "integrity": "sha512-IZKAVNJqjUAa5TD1b3uRtRBfq/KfPVeFTrm+km/APwFuAPBau3EVQ1M6+0D+sIYTyvOkahlkynQJhzDNIM2Hxg==",
+        "sha512": "IZKAVNJqjUAa5TD1b3uRtRBfq/KfPVeFTrm+km/APwFuAPBau3EVQ1M6+0D+sIYTyvOkahlkynQJhzDNIM2Hxg==",
+        "shasum": "d1c478b20be0bdcc4c080fc24b2c2f703efdce4c",
+        "files": [
+          "README.md",
+          "dist/client.d.ts",
+          "dist/client.js",
+          "dist/contracts.d.ts",
+          "dist/contracts.js",
+          "dist/index.d.ts",
+          "dist/index.js",
+          "package.json"
+        ],
+        "sourceManifestUnchanged": true,
+        "devDependenciesRemoved": true,
+        "lifecycleScriptsRemoved": true
+      }
+    },
+    {
+      "directory": "packages/platform-auth",
+      "name": "@cocsi-mg/eevee-platform-auth",
+      "version": "0.2.0",
+      "tier": "foundation",
+      "private": false,
+      "publishableManifest": true,
+      "status": "passed",
+      "build": {
+        "status": "passed",
+        "compiler": "packages/platform-auth/node_modules/typescript/bin/tsc"
+      },
+      "typecheck": {
+        "status": "passed"
+      },
+      "tests": {
+        "status": "passed",
+        "files": [
+          "test/auth.test.cjs"
+        ],
+        "total": 7,
+        "passed": 7,
+        "failed": 0,
+        "skipped": 0
+      },
+      "artifact": {
+        "filename": "cocsi-mg-eevee-platform-auth-0.2.0.tgz",
+        "size": 6444,
+        "integrity": "sha512-yAKMuDr0YCjDoM4X9iBRG8T7ZzehP38yfspV7PEsL3JySrbCfkDwcmIZWw5ckvFNmwfQCd5na+9Zl8xASMYiyA==",
+        "sha512": "yAKMuDr0YCjDoM4X9iBRG8T7ZzehP38yfspV7PEsL3JySrbCfkDwcmIZWw5ckvFNmwfQCd5na+9Zl8xASMYiyA==",
+        "shasum": "39c80d9ce0ad7d33841d44a58a368cae86ba285b",
+        "files": [
+          "README.md",
+          "dist/authentication.d.ts",
+          "dist/authentication.js",
+          "dist/context.d.ts",
+          "dist/context.js",
+          "dist/credentials.d.ts",
+          "dist/credentials.js",
+          "dist/index.d.ts",
+          "dist/index.js",
+          "dist/permissions.d.ts",
+          "dist/permissions.js",
+          "dist/principal.d.ts",
+          "dist/principal.js",
+          "dist/string-list.d.ts",
+          "dist/string-list.js",
+          "dist/types.d.ts",
+          "dist/types.js",
+          "package.json"
+        ],
+        "sourceManifestUnchanged": true,
+        "devDependenciesRemoved": true,
+        "lifecycleScriptsRemoved": true
+      }
+    },
+    {
+      "directory": "packages/platform-extensions",
+      "name": "@cocsi-mg/eevee-platform-extensions",
+      "version": "0.2.0",
+      "tier": "foundation",
+      "private": false,
+      "publishableManifest": true,
+      "status": "passed",
+      "build": {
+        "status": "passed",
+        "compiler": "packages/platform-extensions/node_modules/typescript/bin/tsc"
+      },
+      "typecheck": {
+        "status": "passed"
+      },
+      "tests": {
+        "status": "passed",
+        "files": [
+          "test/registry.test.js"
+        ],
+        "total": 5,
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0
+      },
+      "artifact": {
+        "filename": "cocsi-mg-eevee-platform-extensions-0.2.0.tgz",
+        "size": 6353,
+        "integrity": "sha512-yKkHEIb8J3aiNovq+Y9QA3Lm/I0eIrNWmhmuTp2dk5lJ/s2BNf2nlSOF3QmTRHPpZLrqH8yx/9gfOPq+MlxW/Q==",
+        "sha512": "yKkHEIb8J3aiNovq+Y9QA3Lm/I0eIrNWmhmuTp2dk5lJ/s2BNf2nlSOF3QmTRHPpZLrqH8yx/9gfOPq+MlxW/Q==",
+        "shasum": "618e9b0ddd9a035ba3a2e297f1e0fe78101ac674",
+        "files": [
+          "README.md",
+          "dist/constants.d.ts",
+          "dist/constants.js",
+          "dist/descriptor.d.ts",
+          "dist/descriptor.js",
+          "dist/errors.d.ts",
+          "dist/errors.js",
+          "dist/index.d.ts",
+          "dist/index.js",
+          "dist/registry.d.ts",
+          "dist/registry.js",
+          "dist/types.d.ts",
+          "dist/types.js",
+          "dist/validation.d.ts",
+          "dist/validation.js",
+          "package.json"
+        ],
+        "sourceManifestUnchanged": true,
+        "devDependenciesRemoved": true,
+        "lifecycleScriptsRemoved": true
+      }
+    },
+    {
+      "directory": "packages/platform-runtime",
+      "name": "@cocsi-mg/eevee-platform-runtime",
+      "version": "0.2.0",
+      "tier": "foundation",
+      "private": false,
+      "publishableManifest": true,
+      "status": "passed",
+      "build": {
+        "status": "passed",
+        "compiler": "packages/platform-runtime/node_modules/typescript/bin/tsc"
+      },
+      "typecheck": {
+        "status": "passed"
+      },
+      "tests": {
+        "status": "passed",
+        "files": [
+          "test/runtime.test.cjs"
+        ],
+        "total": 24,
+        "passed": 24,
+        "failed": 0,
+        "skipped": 0
+      },
+      "artifact": {
+        "filename": "cocsi-mg-eevee-platform-runtime-0.2.0.tgz",
+        "size": 12857,
+        "integrity": "sha512-QKRO8BdFTj0/X+iH069cJhMjVv60YdK8+iuBOnXnKbWLtQj99rTDZDH6wedxxLmDJvK+8arja5o4lYmptXEUoA==",
+        "sha512": "QKRO8BdFTj0/X+iH069cJhMjVv60YdK8+iuBOnXnKbWLtQj99rTDZDH6wedxxLmDJvK+8arja5o4lYmptXEUoA==",
+        "shasum": "f1c4515426fbc0352f78a3fa6754f0b7d5ec7b95",
+        "files": [
+          "README.md",
+          "dist/canonical.d.ts",
+          "dist/canonical.js",
+          "dist/client.d.ts",
+          "dist/client.js",
+          "dist/command.d.ts",
+          "dist/command.js",
+          "dist/constants.d.ts",
+          "dist/constants.js",
+          "dist/dispatcher.d.ts",
+          "dist/dispatcher.js",
+          "dist/errors.d.ts",
+          "dist/errors.js",
+          "dist/events.d.ts",
+          "dist/events.js",
+          "dist/gateway.d.ts",
+          "dist/gateway.js",
+          "dist/index.d.ts",
+          "dist/index.js",
+          "dist/keys.d.ts",
+          "dist/keys.js",
+          "dist/memory-state.d.ts",
+          "dist/memory-state.js",
+          "dist/scope.d.ts",
+          "dist/scope.js",
+          "dist/signing.d.ts",
+          "dist/signing.js",
+          "dist/types.d.ts",
+          "dist/types.js",
+          "dist/validation.d.ts",
+          "dist/validation.js",
+          "package.json"
+        ],
+        "sourceManifestUnchanged": true,
+        "devDependenciesRemoved": true,
+        "lifecycleScriptsRemoved": true
+      }
+    },
+    {
+      "directory": "packages/platform-ui",
+      "name": "@cocsi-mg/eevee-platform-ui",
+      "version": "0.2.0",
+      "tier": "foundation",
+      "private": false,
+      "publishableManifest": true,
+      "status": "failed",
+      "build": {
+        "status": "passed",
+        "compiler": "packages/platform-ui/node_modules/typescript/bin/tsc"
+      },
+      "typecheck": {
+        "status": "passed"
+      },
+      "tests": {
+        "status": "not-run"
+      },
+      "artifact": null,
+      "error": "platform-ui-tests.log: command failed (1); inspect its saved log."
+    }
+  ],
+  "cleanConsumer": {
+    "status": "not-run",
+    "reason": "At least one package failed source/package validation."
+  },
+  "summary": {
+    "status": "failed",
+    "existingTestsPassed": 46,
+    "foundationPackages": 8,
+    "optionalPackages": 0,
+    "publicationPerformed": false
+  }
+}

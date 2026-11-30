@@ -1,0 +1,46 @@
+{
+  "name": "ninetails",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "install:ci": "node scripts/install.mjs",
+    "dev": "node server.mjs --dev",
+    "start": "node server.mjs",
+    "build:shared": "node scripts/build-shared.mjs",
+    "build": "next build",
+    "typecheck": "tsc --noEmit",
+    "check": "node scripts/check.mjs",
+    "test": "node --experimental-strip-types --test test/*.test.ts",
+    "test:runtime": "node scripts/runtime-smoke.mjs",
+    "demo": "node scripts/demo.mjs"
+  },
+  "dependencies": {
+    "@cocsi-mg/eevee-design-tokens": "file:../eevee/packages/design-tokens",
+    "@cocsi-mg/eevee-learning-module-contracts": "file:../eevee/packages/learning-module-contracts",
+    "@cocsi-mg/eevee-learning-workspace": "file:../eevee/packages/learning-workspace",
+    "@cocsi-mg/eevee-platform-auth": "file:../eevee/packages/platform-auth",
+    "@cocsi-mg/eevee-platform-ui": "file:../eevee/packages/platform-ui",
+    "fflate": "^0.8.3",
+    "lucide-react": "0.485.0",
+    "next": "15.5.29",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "react-markdown": "10.1.0",
+    "remark-gfm": "4.0.1",
+    "smol-toml": "^1.4.2"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "playwright": "1.62.1",
+    "typescript": "5.9.3"
+  },
+  "overrides": {
+    "postcss": "8.5.33"
+  }
+}

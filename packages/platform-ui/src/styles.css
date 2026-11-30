@@ -1,0 +1,112 @@
+/*
+ * Platform UI component styles.
+ * Every selector is scoped to an opt-in theme subtree via
+ * `:where([data-platform-theme])`, which adds no specificity. There is no
+ * reset, global selector or utility framework. Values come from the
+ * `--platform-*` custom properties in @cocsi-mg/eevee-design-tokens/tokens.css.
+ */
+
+/* Surface: the themed root section itself. */
+:where([data-platform-theme]).ep-ui-surface {
+  padding: calc(var(--platform-space-unit) * 6);
+  color: var(--platform-color-text);
+  background: var(--platform-color-surface);
+  border-radius: var(--platform-radius);
+}
+
+/* Panel: bordered article with header, content and optional footer. */
+:where([data-platform-theme]) .ep-ui-panel {
+  border: 1px solid var(--platform-color-border);
+  border-radius: var(--platform-radius);
+  padding: calc(var(--platform-space-unit) * 4);
+  min-width: 0;
+}
+
+:where([data-platform-theme]) .ep-ui-panel-title {
+  font-size: 1.125rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+:where([data-platform-theme]) .ep-ui-panel-description {
+  color: var(--platform-color-muted);
+  margin-block-start: calc(var(--platform-space-unit) * 2);
+}
+
+:where([data-platform-theme]) .ep-ui-panel-content {
+  margin-block-start: calc(var(--platform-space-unit) * 3);
+}
+
+:where([data-platform-theme]) .ep-ui-panel-footer {
+  margin-block-start: calc(var(--platform-space-unit) * 4);
+}
+
+/* Button: primary by default; secondary, focus and disabled/loading states. */
+:where([data-platform-theme]) .ep-ui-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--platform-space-unit) * 2);
+  min-height: 2.75rem;
+  padding: calc(var(--platform-space-unit) * 2)
+    calc(var(--platform-space-unit) * 4);
+  border: 1px solid transparent;
+  border-radius: var(--platform-radius);
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.4;
+  cursor: pointer;
+  background: var(--platform-color-accent);
+  color: var(--platform-color-on-accent);
+}
+
+:where([data-platform-theme]) .ep-ui-button[data-variant='secondary'] {
+  background: var(--platform-color-surface);
+  color: var(--platform-color-text);
+  border-color: var(--platform-color-border);
+}
+
+:where([data-platform-theme]) .ep-ui-button:focus-visible {
+  outline: 2px solid var(--platform-color-focus);
+  outline-offset: 3px;
+}
+
+:where([data-platform-theme]) .ep-ui-button:disabled {
+  cursor: not-allowed;
+  background: var(--platform-color-disabled-surface);
+  color: var(--platform-color-muted);
+  border-color: var(--platform-color-border);
+}
+
+/* StatusMessage: live region with a kind-colored inline-start border. */
+:where([data-platform-theme]) .ep-ui-status {
+  padding: calc(var(--platform-space-unit) * 3);
+  border: 1px solid var(--platform-color-border);
+  border-inline-start: 4px solid var(--platform-color-accent);
+  border-radius: var(--platform-radius);
+  color: var(--platform-color-text);
+  background: var(--platform-color-surface);
+}
+
+:where([data-platform-theme]) .ep-ui-status[data-kind='error'] {
+  border-inline-start-color: var(--platform-color-error);
+}
+
+:where([data-platform-theme]) .ep-ui-status[data-kind='success'] {
+  border-inline-start-color: var(--platform-color-success);
+}
+
+:where([data-platform-theme]) .ep-ui-status-action {
+  margin-block-start: calc(var(--platform-space-unit) * 3);
+}
+
+.ep-ui-project-files { display:grid; grid-template-columns:minmax(180px,24%) minmax(0,1fr); border:1px solid var(--ep-border,#ac9069); border-radius:8px; overflow:hidden; }
+.ep-ui-project-files-list { padding:12px; border-right:1px solid var(--ep-border,#ac9069); display:flex; flex-direction:column; gap:8px; }
+.ep-ui-project-files-list > button { padding:8px; text-align:left; overflow-wrap:anywhere; border-radius:4px; }
+.ep-ui-project-files-list > button[aria-pressed=true] { background:var(--ep-primary,#ba9766); color:var(--ep-primary-foreground,#241708); }
+.ep-ui-project-file-add { margin-top:16px; display:grid; gap:8px; font-size:14px; }
+.ep-ui-project-file-add input { width:100%; min-width:0; padding:8px; color:inherit; background:transparent; border:1px solid currentColor; border-radius:4px; }
+.ep-ui-project-file-heading { display:flex; justify-content:space-between; gap:12px; padding:12px; border-bottom:1px solid var(--ep-border,#ac9069); }
+.ep-ui-project-file-content { min-width:0; }
+.ep-ui-project-file-content textarea { width:100%; min-height:360px; padding:16px; font:14px/1.6 monospace; color:inherit; background:transparent; border:0; resize:vertical; }
+@media(max-width:640px) { .ep-ui-project-files { grid-template-columns:1fr; } .ep-ui-project-files-list { border-right:0; border-bottom:1px solid var(--ep-border,#ac9069); } }

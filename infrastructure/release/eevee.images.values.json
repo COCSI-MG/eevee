@@ -1,0 +1,7 @@
+{
+  "platformApi": {"image": {"repository": "eevee-platform-api", "tag": "single-release-candidate-20261129-health", "pullPolicy": "IfNotPresent"}},
+  "assignmentRunner": {"image": {"repository": "eevee-assignment-runner", "tag": "single-release-candidate-20261129-health", "pullPolicy": "IfNotPresent"}},
+  "sourceStorage": {"image": {"repository": "eevee-file-storage-api", "tag": "single-release-candidate-20261125", "pullPolicy": "IfNotPresent"}},
+  "front": {"image": {"repository": "eevee-front", "tag": "single-release-candidate-20261129-health", "pullPolicy": "IfNotPresent"}},
+  "workerImages": {"bootstrap": "eevee-worker-bootstrap:single-release-candidate-20261125", "pythonDefault": "worker-python-default:single-release-candidate-20261125"}
+}

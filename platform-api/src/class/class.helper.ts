@@ -9,6 +9,7 @@ export class ClassHelper {
       id: classEntity.id,
       name: classEntity.name,
       description: classEntity.description,
+      activityModules: classEntity.activityModules ?? ['eevee'],
       teacherId: classEntity.teacherId ?? null,
       deletedAt: classEntity.deletedAt ?? null,
       users: classEntity.userClasses?.length

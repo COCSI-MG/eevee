@@ -3,6 +3,11 @@ FROM node:24-alpine AS builder
 WORKDIR /usr/app
 
 COPY packages/execution-contracts ./packages/execution-contracts
+COPY packages/tsconfig.base.json ./packages/
+COPY packages/platform-runtime ./packages/platform-runtime
+COPY packages/file-storage ./packages/file-storage
+RUN cd packages/platform-runtime && npm ci && npm run build
+RUN cd packages/file-storage && npm ci && npm run build
 COPY assignment-runner ./assignment-runner
 
 WORKDIR /usr/app/assignment-runner
@@ -18,6 +23,10 @@ WORKDIR /usr/app
 RUN addgroup -S nodejs && adduser -S eevee -G nodejs
 
 COPY packages/execution-contracts ./packages/execution-contracts
+COPY --from=builder /usr/app/packages/platform-runtime/package.json ./packages/platform-runtime/
+COPY --from=builder /usr/app/packages/platform-runtime/dist ./packages/platform-runtime/dist
+COPY --from=builder /usr/app/packages/file-storage/package.json ./packages/file-storage/
+COPY --from=builder /usr/app/packages/file-storage/dist ./packages/file-storage/dist
 COPY assignment-runner/package*.json ./assignment-runner/
 
 WORKDIR /usr/app/assignment-runner

@@ -2,8 +2,13 @@ import {
   BadRequestException,
   ServiceUnavailableException,
 } from '@nestjs/common';
-import { createHash, createHmac } from 'node:crypto';
+import { createHash } from 'node:crypto';
 import type { ExecutionSourceSnapshot } from '@eevee/execution-contracts';
+import {
+  FILE_STORAGE_MAX_GRANT_TTL_SECONDS,
+  issueFileStorageGrant,
+  isFileStorageDigest,
+} from '@cocsi-mg/eevee-file-storage';
 
 // Covers 100 paths of up to 240 UTF-16 units, including JSON escapes and blob references.
 const MAX_SNAPSHOT_MANIFEST_BYTES = 256 * 1024;
@@ -72,16 +77,9 @@ export function createStorageGrant(
 ) {
   const { secret, publicUrl } = storageConfig();
   const scope = storageScope(userId, assignmentId, draft);
-  const expiresAt = Math.floor(Date.now() / 1000) + 300;
-  const encoded = Buffer.from(
-    JSON.stringify({
-      aud: 'eevee-file-storage-v1',
-      scope,
-      permissions: ['read', 'write'],
-      exp: expiresAt,
-    }),
-  ).toString('base64url');
-  const token = `${encoded}.${createHmac('sha256', secret).update(encoded).digest('base64url')}`;
+  const issuedAt = Math.floor(Date.now() / 1000);
+  const expiresAt = issuedAt + FILE_STORAGE_MAX_GRANT_TTL_SECONDS;
+  const token = issueFileStorageGrant({ secret, scope, now: issuedAt });
   return { url: publicUrl, scope, token, expiresAt };
 }
 async function fetchBytes(url: string, token: string, max: number) {
@@ -116,7 +114,7 @@ async function fetchSnapshotManifest(
   kind: ExecutionSourceSnapshot['kind'],
   metadataOnly = false,
 ) {
-  if (!/^[a-f0-9]{64}$/.test(id))
+  if (!isFileStorageDigest(id))
     throw new BadRequestException('Invalid snapshot reference');
   const grant = createStorageGrant(
     userId,

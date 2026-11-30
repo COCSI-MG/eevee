@@ -59,3 +59,12 @@ npm run test:practice-sql
 node scripts/test-learning-schema.mjs
 npm run build
 ```
+
+
+## Atividades ESPEON na mesma turma
+
+Crie ou gerencie suas listas no módulo SQL. Na edição da turma EEVEE, use **Adicionar atividade de um módulo**, selecione o laboratório SQL e uma lista sob sua responsabilidade e escolha **Adicionar à turma**. Os alunos matriculados encontram essa prática junto às tarefas de programação e às práticas nativas. Uma lista de outro professor não pode ser vinculada sem a devida autorização.
+
+O ESPEON mantém o banco do aluno em um ambiente isolado e persistente. Sair ou pausar o laboratório preserva os dados para retomada. A correção da prática recebe a consulta e o identificador da questão; o gabarito permanece no servidor. Essa prática registra progresso, sem criar nota de prova ou tentativa de worker.
+
+O chart da versão coordenada inclui Jobs de migration. Confira backups, inventário e o sucesso desses Jobs antes de admitir tráfego; esta preparação local não aplicou mudanças em um banco ou cluster real.

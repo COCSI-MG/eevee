@@ -1,0 +1,64 @@
+{
+  "startedAt": "2026-11-19T14:41:46.470Z",
+  "registry": "https://npm.pkg.github.com",
+  "visibility": "Organization policy disables public visibility; no organization settings changed.",
+  "packages": [
+    {
+      "name": "@cocsi-mg/eevee-design-tokens",
+      "version": "0.2.0",
+      "integrity": "sha512-olMl90ryE9OndLabFKLOAY185jjeslfZFr4FtJefFJ3HBQfGrmEXIR/r9oXpsVzhgVhroF2Ro5yiflzjsFm78A==",
+      "status": "published",
+      "verifiedAt": "2026-11-19T14:41:50.705Z",
+      "registryIntegrity": "sha512-olMl90ryE9OndLabFKLOAY185jjeslfZFr4FtJefFJ3HBQfGrmEXIR/r9oXpsVzhgVhroF2Ro5yiflzjsFm78A=="
+    },
+    {
+      "name": "@cocsi-mg/eevee-platform-auth",
+      "version": "0.2.0",
+      "integrity": "sha512-Rj98Yk5WhC4EsNMoVLyvVeSakH8l9kAyLpkVHLvKVQFESVgHUTuNQfK2ABtRrRhvr5NnQ0DV+RMGgiYuX7hC5A==",
+      "status": "published",
+      "verifiedAt": "2026-11-19T14:41:53.876Z",
+      "registryIntegrity": "sha512-Rj98Yk5WhC4EsNMoVLyvVeSakH8l9kAyLpkVHLvKVQFESVgHUTuNQfK2ABtRrRhvr5NnQ0DV+RMGgiYuX7hC5A=="
+    },
+    {
+      "name": "@cocsi-mg/eevee-platform-runtime",
+      "version": "0.2.0",
+      "integrity": "sha512-qfC+Km/VUd2Q5AkL6DIZeN1m+6dQWIkK5PnYM8PvK+fb2bTAV3iMonZKAWSShpV+6hucPnvjMttqtIx7a7JnBQ==",
+      "status": "published",
+      "verifiedAt": "2026-11-19T14:41:57.020Z",
+      "registryIntegrity": "sha512-qfC+Km/VUd2Q5AkL6DIZeN1m+6dQWIkK5PnYM8PvK+fb2bTAV3iMonZKAWSShpV+6hucPnvjMttqtIx7a7JnBQ=="
+    },
+    {
+      "name": "@cocsi-mg/eevee-platform-extensions",
+      "version": "0.2.0",
+      "integrity": "sha512-5hZ+EROuosh78gik1zvtIbj919Yc/ixYUQzVH8CYcwsjjf2zHsIJ39CFxGWhEO4mwAfDlroxjSp2TfveMvFNcg==",
+      "status": "published",
+      "verifiedAt": "2026-11-19T14:42:00.313Z",
+      "registryIntegrity": "sha512-5hZ+EROuosh78gik1zvtIbj919Yc/ixYUQzVH8CYcwsjjf2zHsIJ39CFxGWhEO4mwAfDlroxjSp2TfveMvFNcg=="
+    },
+    {
+      "name": "@cocsi-mg/eevee-platform-ui",
+      "version": "0.2.0",
+      "integrity": "sha512-VMGIFN3YXyxoLdhlWp1Vxy1z/2LzsWT9A9x998uGI2YCtqkP01PXXw5GIXNZ2YogAh4XWGcER+vhZ0xbmDXJkg==",
+      "status": "published",
+      "verifiedAt": "2026-11-19T14:42:03.353Z",
+      "registryIntegrity": "sha512-VMGIFN3YXyxoLdhlWp1Vxy1z/2LzsWT9A9x998uGI2YCtqkP01PXXw5GIXNZ2YogAh4XWGcER+vhZ0xbmDXJkg=="
+    },
+    {
+      "name": "@cocsi-mg/eevee-file-storage",
+      "version": "0.1.0",
+      "integrity": "sha512-rIShC4QHXOOob4DcDsxgdWVHtHW9lUzeDoPDIaaqgDoE1basAvvaneKPqdIemJQZSJFUIhIe5k02Rk8QuXjkvg==",
+      "status": "published",
+      "verifiedAt": "2026-11-19T14:42:06.312Z",
+      "registryIntegrity": "sha512-rIShC4QHXOOob4DcDsxgdWVHtHW9lUzeDoPDIaaqgDoE1basAvvaneKPqdIemJQZSJFUIhIe5k02Rk8QuXjkvg=="
+    },
+    {
+      "name": "@cocsi-mg/eevee-learning-module-contracts",
+      "version": "0.1.0",
+      "integrity": "sha512-1BKuxMr8B4n4VT29SilOoXjP5xnuKVwaUFUEZybXlNJPPAR6KAqI0nBOTNBf1slgriAUBEcwOfr3iy4Ixq6hsw==",
+      "status": "published",
+      "verifiedAt": "2026-11-19T14:42:09.254Z",
+      "registryIntegrity": "sha512-1BKuxMr8B4n4VT29SilOoXjP5xnuKVwaUFUEZybXlNJPPAR6KAqI0nBOTNBf1slgriAUBEcwOfr3iy4Ixq6hsw=="
+    }
+  ],
+  "completedAt": "2026-11-19T14:42:09.255Z"
+}

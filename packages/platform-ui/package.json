@@ -1,0 +1,65 @@
+{
+  "name": "@cocsi-mg/eevee-platform-ui",
+  "version": "0.2.0",
+  "description": "Small shared React primitives (Surface, Panel, Button, StatusMessage) for EEVEE and ESPEON.",
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/COCSI-MG/eevee.git",
+    "directory": "packages/platform-ui"
+  },
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./styles.css": "./dist/styles.css",
+    "./package.json": "./package.json"
+  },
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "scripts": {
+    "clean": "node scripts/clean.mjs",
+    "build": "tsc -p tsconfig.json && node scripts/copy-css.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "node --test test/*.test.cjs",
+    "test:browser": "node --test test/*.browser.cjs",
+    "prepublishOnly": "npm run clean && npm run build && npm test"
+  },
+  "peerDependencies": {
+    "@cocsi-mg/eevee-design-tokens": "^0.2.0",
+    "react": "^18.3.1 || ^19.0.0"
+  },
+  "devDependencies": {
+    "@cocsi-mg/eevee-design-tokens": "file:../design-tokens",
+    "@eslint/js": "9.39.4",
+    "@types/react": "18.3.18",
+    "@types/react-dom": "18.3.5",
+    "axe-core": "4.10.3",
+    "esbuild": "0.24.2",
+    "eslint": "9.39.4",
+    "eslint-plugin-react-hooks": "5.2.0",
+    "globals": "16.4.0",
+    "playwright": "1.62.1",
+    "prettier": "3.9.10",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.46.2"
+  },
+  "license": "Apache-2.0"
+}

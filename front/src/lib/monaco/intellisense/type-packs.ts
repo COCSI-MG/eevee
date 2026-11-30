@@ -1,3 +1,4 @@
+import { typescriptApi } from "./language-api";
 import { WorkerType } from "@/app/interface/platform-api/worker";
 import { getWorkerTypePackDir } from "../worker-editor-config";
 
@@ -33,7 +34,7 @@ export async function applyTypePack(
 
   const requestVersion = ++applicationVersion;
   if (appliedPackDir !== null) {
-    const { typescriptDefaults, javascriptDefaults } = monaco.languages.typescript;
+    const { typescriptDefaults, javascriptDefaults } = typescriptApi(monaco);
 
     typescriptDefaults.setExtraLibs([]);
     javascriptDefaults.setExtraLibs([]);
@@ -49,7 +50,6 @@ export async function applyTypePack(
         cache: "force-cache",
       })
         .then(async (response) => {
-
           if (!response.ok) return null;
 
           const loadedEntries = (await response.json()) as TypePackEntry[];
@@ -69,7 +69,7 @@ export async function applyTypePack(
   if (requestVersion !== applicationVersion || !entries) return;
 
   const extraLibs = entries.map(toExtraLib);
-  const { typescriptDefaults, javascriptDefaults } = monaco.languages.typescript;
+  const { typescriptDefaults, javascriptDefaults } = typescriptApi(monaco);
 
   typescriptDefaults.setExtraLibs(extraLibs);
   javascriptDefaults.setExtraLibs(extraLibs);
@@ -78,7 +78,7 @@ export async function applyTypePack(
 
 export function clearTypePacks(monaco: MonacoNamespace): void {
   applicationVersion += 1;
-  const { typescriptDefaults, javascriptDefaults } = monaco.languages.typescript;
+  const { typescriptDefaults, javascriptDefaults } = typescriptApi(monaco);
 
   typescriptDefaults.setExtraLibs([]);
   javascriptDefaults.setExtraLibs([]);

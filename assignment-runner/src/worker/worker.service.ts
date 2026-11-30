@@ -1,3 +1,4 @@
+import { ExecutionScope, digest, jobName as scopedJobName } from '@cocsi-mg/eevee-platform-runtime';
 import { Injectable, Logger } from '@nestjs/common';
 import {
   KubernetesJobOptions,
@@ -26,6 +27,11 @@ import { WorkerExecutionStrategy } from './strategies/worker-execution-strategy'
 import { buildSharedEmptyDirMounts } from './utils/shared-empty-dir.utils';
 import { workerSourceAccess } from './source-snapshot';
 import { workerTemplateSnapshotAccess } from './template-snapshot';
+
+export interface WorkerCreationControl {
+  beforeCreate?: () => Promise<void>;
+  afterCreate?: () => Promise<void>;
+}
 
 @Injectable()
 export class WorkerService {
@@ -69,8 +75,10 @@ export class WorkerService {
     jobName: string,
     createJobFunction: () => Promise<KubernetesJobResult>,
     processLogResult: (log: string) => WorkerResponse,
+    beforeCreate?: () => Promise<void>,
   ): Promise<WorkerResponse> {
     await this.ensureJobDoesNotExist(jobName);
+    await beforeCreate?.();
 
     const result = await createJobFunction();
     return processLogResult(result.message);
@@ -110,7 +118,10 @@ export class WorkerService {
     jobName: string,
     workerType: WorkerType,
     createWorkerData: CreateWorkerDto,
+    scope?: ExecutionScope,
+    control?: WorkerCreationControl,
   ): Promise<WorkerResponse> {
+    if (scope && jobName !== scopedJobName(scope.application, scope.executionId)) throw new Error('Execution job name does not match verified application scope');
     const strategy = this.getStrategy(workerType);
     const snapshot = createWorkerData.sourceSnapshot;
     if (snapshot && (createWorkerData.files != null || createWorkerData.applicationFileContent != null))
@@ -160,6 +171,25 @@ export class WorkerService {
       jobOptions = this.buildDefaultJobOptions(sharedMounts, encodedDefinition);
     }
 
+    if (scope) {
+      jobOptions = {
+        ...jobOptions,
+        podLabels: {
+          ...jobOptions.podLabels,
+          'eevee.platform/application': scope.application,
+          'eevee.platform/execution': scope.executionId,
+          'eevee.platform/module': scope.module,
+          'eevee.platform/artifact-scope': digest(scope.artifactScope).slice(
+            0,
+            48,
+          ),
+        },
+      };
+    }
+    // Only the trusted driver can supply lifecycle guards; workerData is not consulted.
+    if (control?.afterCreate) {
+      jobOptions = { ...jobOptions, afterCreate: control.afterCreate };
+    }
     this.logger.debug(`Prepared job options for worker ${jobName}`);
     const jobCommand = strategy.buildExecutionJobCommand(createWorkerData);
 
@@ -175,7 +205,12 @@ export class WorkerService {
       jobName,
       createJobFunction,
       strategy.processLogResult,
+      control?.beforeCreate,
     );
+  }
+
+  async cancelWorkerJobStrict(jobName: string): Promise<void> {
+    await this.kubernetesService.deleteJobAndPodsStrict(jobName);
   }
 
   async cancelWorkerJob(jobName: string): Promise<void> {

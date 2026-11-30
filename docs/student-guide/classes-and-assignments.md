@@ -26,17 +26,19 @@ Somente as turmas associadas à sua conta são listadas. Se a página informar q
   <figcaption>Lista de turmas</figcaption>
 </figure>
 
-## Escolher entre tarefas e provas
+## Escolher entre atividades e provas
 
-Ao abrir uma turma, use **Tarefas** para consultar todas as atividades disponíveis ou **Provas** para consultar os agrupamentos liberados pelo professor. Provas sem data de início ou cujo horário ainda não chegou não aparecem para estudantes.
+Ao abrir uma turma, use **Atividades** para consultar tarefas de programação, práticas, questionários e atividades de módulos na mesma lista ou **Provas** para consultar os agrupamentos liberados pelo professor. Provas sem data de início ou cujo horário ainda não chegou não aparecem para estudantes.
 
 ## Escolher uma atividade
 
-Na página **Tarefas da Turma**, cada cartão apresenta o título, a descrição e as ações disponíveis. Descrições longas podem ser abertas por completo com **Ver mais**.
+Na página **Atividades da turma**, use os filtros **Todas**, **Práticas** e **Com nota**. Cada cartão mostra instruções, disponibilidade, progresso, prazo e os ambientes permitidos pelo professor.
 
 | Ação | Quando usar |
 | --- | --- |
-| **Iniciar** | Abre o workspace para desenvolver ou continuar a solução. |
+| **Abrir atividade** | Abre o editor ou a prática nativa para desenvolver ou continuar a solução. |
+| **Abrir no Ninetails** | Abre a mesma tarefa no ambiente com terminal e depuração, quando compatível e autorizado pelo professor. |
+| **Abrir no laboratório SQL** | Abre o laboratório ESPEON vinculado à turma. |
 | **Visualizar Resultados** | Abre o histórico quando já existe pelo menos uma tentativa. |
 | **Responder Entrevista** | Abre as perguntas da atividade, o envio exige uma tentativa aceita. |
 | **Gabarito** | Abre a solução de referência quando ela existe e foi liberada pelo professor. |
@@ -50,13 +52,17 @@ Na página **Tarefas da Turma**, cada cartão apresenta o título, a descrição
 
 | Aviso | Significado |
 | --- | --- |
-| **Em execução** | A tentativa mais recente ainda está sendo processada. O botão de início fica desabilitado até a conclusão. |
-| **Resultados disponíveis** | A tentativa mais recente foi concluída e pode ser consultada. |
-| **Tentativa com falha** | A execução terminou com erro ou não produziu um resultado válido. |
-| **Tarefa suspensa por quebra de conduta** | O número de alertas ativos atingiu o limite da atividade. Procure o professor para obter mais informações. |
+| **Enviada** ou **Em andamento** | Há um envio ou atividade em andamento; a lista atualiza o progresso periodicamente. |
+| **Concluída** | A atividade foi concluída; as ações do cartão dão acesso aos resultados disponíveis. |
+| **Execução com falha** | A execução terminou com erro ou não produziu um resultado válido. |
+| **Acesso suspenso** | O número de alertas ativos atingiu o limite da atividade. Procure o professor para obter mais informações. |
 
 !!! tip "Atualização automática"
     A lista de atividades é atualizada periodicamente. Depois de enviar uma solução, aguarde a mudança do estado antes de tentar abrir o workspace novamente.
+
+## Alternar ambientes
+
+O Ninetails usa o mesmo identificador, prazo, arquivos, histórico e correção da tarefa EEVEE. A troca de ambiente não cria uma nova atividade nem outra nota. Práticas ESPEON aparecem como **Prática · sem nota**; o progresso é associado à sua turma. O SQL nativo continua sendo uma prática local no navegador, com suas regras de reinicialização.
 
 ## Continuar
 

@@ -11,13 +11,13 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 import { useAuthContext } from "@/hooks/use-auth-context";
-import { ADMIN_ROUTES } from "@/app/admin/constants";
+import { ADMIN_ROUTES, TEACHER_ROUTES } from "@/app/admin/constants";
 import { UserRole } from "@/app/interface/platform-api/user";
 
 export function AdminMobileHeader() {
   const pathname = usePathname();
   const { logout, user } = useAuthContext();
-  const routes = ADMIN_ROUTES.filter((route) => user?.role === UserRole.ADMIN || route.href !== "/admin/users");
+  const routes = user?.role === UserRole.ADMIN ? ADMIN_ROUTES : TEACHER_ROUTES;
 
   const isActiveRoute = (href: string) => {
     if (href === "/admin") return pathname === "/admin";

@@ -27,6 +27,7 @@ import {
   clearPendingClassInvitation,
   getPendingClassInvitation
 } from '@/utils/pending-class-invitation';
+import { isSafePlatformModuleReturnTo } from '@/platform/module-registry';
 
 export default function Login() {
   const { replace } = useRouter();
@@ -45,7 +46,11 @@ export default function Login() {
     mutationFn: () => LoginService.login(formData.email, formData.password),
     onSuccess: (session) => {
       setSession(session);
-
+      const returnTo = new URLSearchParams(window.location.search).get('returnTo');
+      if (isSafePlatformModuleReturnTo(returnTo)) {
+        window.location.assign(returnTo);
+        return;
+      }
       const pendingInvitation = getPendingClassInvitation();
 
       if (pendingInvitation && session.role === UserRole.STUDENT) {

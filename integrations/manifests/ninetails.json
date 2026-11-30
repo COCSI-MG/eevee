@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "id": "ninetails",
+  "label": "Ninetails",
+  "description": "Ambiente de desenvolvimento com terminal, depuração e projetos persistentes.",
+  "icon": "terminal",
+  "taskType": "project",
+  "launch": "assignment/{activityId}",
+  "health": "api/healthz"
+}

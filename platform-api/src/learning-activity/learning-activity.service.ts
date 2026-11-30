@@ -11,6 +11,7 @@ import { Class } from 'src/class/entities/class.entity';
 import { UserClass } from 'src/user-class/entities/user-class.entity';
 import { UserRole } from 'src/user/user-role';
 import { RequestContextService } from 'src/request-context/request-context.service';
+import { JwtPayload } from 'src/auth/jwt.interface';
 import { LearningActivity } from './entities/learning-activity.entity';
 import { LearningQuizAttempt } from './entities/learning-quiz-attempt.entity';
 import { LearningActivityKind } from './enums/learning-activity-kind.enum';
@@ -31,13 +32,21 @@ export class LearningActivityService {
     private readonly db: DataSource,
     private readonly context: RequestContextService,
   ) {}
-  private canManage() {
-    const role = this.context.getUser()?.role;
+  private actor(actor?: JwtPayload) {
+    const user = actor ?? this.context.getUser();
+    if (!user) throw new ForbiddenException();
+    return user;
+  }
+  private canManage(actor?: JwtPayload) {
+    const role = this.actor(actor).role;
     return role === UserRole.ADMIN || role === UserRole.TEACHER;
   }
-  private async access(classId: number, manager = this.db.manager) {
-    const user = this.context.getUser();
-    if (!user) throw new ForbiddenException();
+  private async access(
+    classId: number,
+    manager = this.db.manager,
+    actor?: JwtPayload,
+  ) {
+    const user = this.actor(actor);
 
     const cls = await manager.findOne(Class, { where: { id: classId } });
 
@@ -46,31 +55,29 @@ export class LearningActivityService {
     if (
       user.role === UserRole.ADMIN ||
       (user.role === UserRole.TEACHER && cls.teacherId === user.userId)
-    ) return user;
+    )
+      return user;
 
     const classUserManager = await manager.exists(UserClass, {
-        where: { classId, userId: user.userId },
-      })
+      where: { classId, userId: user.userId },
+    });
 
-    if (
-      user.role === UserRole.STUDENT &&
-      classUserManager
-    ) return user;
+    if (user.role === UserRole.STUDENT && classUserManager) return user;
 
     throw new ForbiddenException();
   }
-  private visible(activity: LearningActivity) {
+  private visible(activity: LearningActivity, actor?: JwtPayload) {
     if (
-      !this.canManage() &&
+      !this.canManage(actor) &&
       (!activity.published ||
         (activity.startDate && activity.startDate > new Date()))
     )
       throw new NotFoundException();
   }
-  private present(activity: LearningActivity) {
+  private present(activity: LearningActivity, actor?: JwtPayload) {
     return {
       ...activity,
-      questions: this.canManage()
+      questions: this.canManage(actor)
         ? activity.questions
         : publicQuestions(activity.questions),
     };
@@ -79,6 +86,7 @@ export class LearningActivityService {
     id: number,
     manager: EntityManager = this.db.manager,
     lock = false,
+    actor?: JwtPayload,
   ) {
     const query = manager
       .getRepository(LearningActivity)
@@ -88,12 +96,13 @@ export class LearningActivityService {
     if (lock) query.setLock('pessimistic_write');
     const activity = await query.getOne();
     if (!activity) throw new NotFoundException();
-    await this.access(activity.classId, manager);
-    this.visible(activity);
+    await this.access(activity.classId, manager, actor);
+    this.visible(activity, actor);
     return activity;
   }
   async list(classId: number) {
-    await this.access(classId);
+    const actor = this.actor();
+    await this.access(classId, this.db.manager, actor);
     const records = await this.activities.find({
       where: { classId },
       order: { id: 'ASC' },
@@ -101,20 +110,30 @@ export class LearningActivityService {
     return records
       .filter(
         (a) =>
-          this.canManage() ||
+          this.canManage(actor) ||
           (a.published && (!a.startDate || a.startDate <= new Date())),
       )
-      .map((a) => this.present(a));
+      .map((a) => this.present(a, actor));
   }
   async get(id: number) {
-    return this.present(await this.load(id));
+    return this.getForActor(id, this.actor());
   }
-  async create(dto: LearningActivityDto) {
-    if (!this.canManage()) throw new ForbiddenException();
+  async getForActor(id: number, actor: JwtPayload) {
+    return this.present(
+      await this.load(id, this.db.manager, false, actor),
+      actor,
+    );
+  }
+  async create(dto: LearningActivityDto, manager?: EntityManager) {
+    const actor = this.actor();
+    if (!this.canManage(actor)) throw new ForbiddenException();
     validateActivity(dto);
-    await this.access(dto.classId);
-    return this.activities.save(
-      this.activities.create({
+    await this.access(dto.classId, manager ?? this.db.manager, actor);
+    const repository = manager
+      ? manager.getRepository(LearningActivity)
+      : this.activities;
+    return repository.save(
+      repository.create({
         ...dto,
         startDate: dto.startDate ? new Date(dto.startDate) : null,
         dueDate: dto.dueDate ? new Date(dto.dueDate) : null,
@@ -123,11 +142,16 @@ export class LearningActivityService {
       }),
     );
   }
-  async update(id: number, dto: LearningActivityDto) {
-    if (!this.canManage()) throw new ForbiddenException();
+  async update(
+    id: number,
+    dto: LearningActivityDto,
+    transactionManager?: EntityManager,
+  ) {
+    const actor = this.actor();
+    if (!this.canManage(actor)) throw new ForbiddenException();
     validateActivity(dto);
-    return this.db.transaction(async (manager) => {
-      const current = await this.load(id, manager, true);
+    const update = async (manager: EntityManager) => {
+      const current = await this.load(id, manager, true, actor);
       if (current.classId !== dto.classId || current.kind !== dto.kind)
         throw new BadRequestException(
           'A turma e o tipo não podem ser alterados.',
@@ -158,52 +182,69 @@ export class LearningActivityService {
         practice: dto.practice ?? null,
         questions: dto.questions ?? null,
       });
-    });
+    };
+    return transactionManager
+      ? update(transactionManager)
+      : this.db.transaction(update);
   }
   async submit(id: number, dto: SubmitQuizDto) {
-    return this.db.transaction(async (manager) => {
-      const activity = await this.load(id, manager, true);
-      const userId = this.context.getUser().userId;
-      if (this.context.getUser().role !== UserRole.STUDENT)
-        throw new BadRequestException(
-          'Use uma conta de estudante para enviar respostas.',
-        );
-      if (activity.kind !== LearningActivityKind.QUIZ || !activity.questions)
-        throw new BadRequestException('Esta atividade é de prática.');
-      if (activity.dueDate && activity.dueDate < new Date())
-        throw new ForbiddenException('Prazo encerrado.');
-      const count = await manager.count(LearningQuizAttempt, {
-        where: { activityId: id, userId },
-      });
-      if (count >= activity.maxAttempts)
-        throw new ForbiddenException('Limite de tentativas atingido.');
-      if (activity.feedbackReleased)
-        throw new ForbiddenException(
-          'O gabarito já foi liberado. Novos envios estão encerrados.',
-        );
-      const score = gradeQuiz(activity.questions, dto.answers);
-      const saved = await manager.save(
-        LearningQuizAttempt,
-        manager.create(LearningQuizAttempt, {
-          activityId: id,
-          userId,
-          attempt: count + 1,
-          answers: dto.answers,
-          score,
-        }),
+    return this.submitForActor(id, dto, this.actor());
+  }
+  async submitForActor(id: number, dto: SubmitQuizDto, actor: JwtPayload) {
+    return this.db.transaction((manager) =>
+      this.submitWithManager(id, dto, actor, manager),
+    );
+  }
+  async submitWithManager(
+    id: number,
+    dto: SubmitQuizDto,
+    actor: JwtPayload,
+    manager: EntityManager,
+  ) {
+    const activity = await this.load(id, manager, true, actor);
+    const userId = actor.userId;
+    if (actor.role !== UserRole.STUDENT)
+      throw new BadRequestException(
+        'Use uma conta de estudante para enviar respostas.',
       );
-      return {
-        id: saved.id,
-        attempt: saved.attempt,
-        createdAt: saved.createdAt,
-        score: null,
-      };
+    if (activity.kind !== LearningActivityKind.QUIZ || !activity.questions)
+      throw new BadRequestException('Esta atividade é de prática.');
+    if (activity.dueDate && activity.dueDate < new Date())
+      throw new ForbiddenException('Prazo encerrado.');
+    const count = await manager.count(LearningQuizAttempt, {
+      where: { activityId: id, userId },
     });
+    if (count >= activity.maxAttempts)
+      throw new ForbiddenException('Limite de tentativas atingido.');
+    if (activity.feedbackReleased)
+      throw new ForbiddenException(
+        'O gabarito já foi liberado. Novos envios estão encerrados.',
+      );
+    const score = gradeQuiz(activity.questions, dto.answers);
+    const saved = await manager.save(
+      LearningQuizAttempt,
+      manager.create(LearningQuizAttempt, {
+        activityId: id,
+        userId,
+        attempt: count + 1,
+        answers: dto.answers,
+        score,
+      }),
+    );
+    return {
+      id: saved.id,
+      attempt: saved.attempt,
+      createdAt: saved.createdAt,
+      score: null,
+    };
   }
   async attempts(id: number) {
-    const activity = await this.load(id);
-    const user = this.context.getUser();
-    const canManage = this.canManage();
+    return this.attemptsForActor(id, this.actor());
+  }
+  async attemptsForActor(id: number, actor: JwtPayload) {
+    const activity = await this.load(id, this.db.manager, false, actor);
+    const user = this.actor(actor);
+    const canManage = this.canManage(actor);
     const records = await this.db.getRepository(LearningQuizAttempt).find({
       where: {
         activityId: id,

@@ -10,6 +10,7 @@ export interface Class {
   id: number;
   name: string;
   description: string;
+  activityModules?: string[];
   teacherId?: number | null;
   deletedAt?: string | null;
   userClasses: UserClass[];
@@ -23,6 +24,7 @@ export interface Class {
 export type ClassOption = Pick<Class, "id" | "name">;
 
 export interface UpsertClass {
+  activityModules?: string[];
   id?: number;
   name: string;
   description?: string;

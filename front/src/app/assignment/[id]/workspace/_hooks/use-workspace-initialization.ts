@@ -17,8 +17,10 @@ import React from "react";
 import {
   createInitialWorkspaceTree,
   findFirstFile,
-  getAssignmentBoilerplate,
+  getAssignmentFileContent,
   ensureAssignmentReadme,
+  repairWorkspaceStarterFiles,
+  repairWorkspaceStarterTree,
 } from "../_utils/workspace.utils";
 import { flattenFileTreeToSchedulingFiles } from "../_utils/workspace-scheduling.utils";
 import { treeFromStorageFiles } from "../_utils/workspace-tree.utils";
@@ -139,9 +141,10 @@ export function useWorkspaceInitialization({
       }
       if (!isCurrent()) return;
 
+      if (remote) remote = { ...remote, files: repairWorkspaceStarterFiles(remote.files, workspaceAssignment) };
       let fileTree = localSnapshot.fileTree
         ? ensureAssignmentReadme(
-            JSON.parse(JSON.stringify(localSnapshot.fileTree)),
+            repairWorkspaceStarterTree(JSON.parse(JSON.stringify(localSnapshot.fileTree)), workspaceAssignment),
             workspaceAssignment,
           )
         : createInitialWorkspaceTree(workspaceAssignment);
@@ -178,7 +181,7 @@ export function useWorkspaceInitialization({
 
       const firstFile = findFirstFile(fileTree);
       if (firstFile && firstFile.content === undefined) {
-        firstFile.content = getAssignmentBoilerplate(workspaceAssignment);
+        firstFile.content = getAssignmentFileContent(workspaceAssignment, firstFile.path);
       }
 
       // Consent applies to exactly the local revision that was displayed.
@@ -218,7 +221,7 @@ export function useWorkspaceInitialization({
           path: selectedFile.path,
         });
         setActiveFileContent(
-          selectedFile.content ?? getAssignmentBoilerplate(workspaceAssignment),
+          selectedFile.content ?? getAssignmentFileContent(workspaceAssignment, selectedFile.path),
         );
       }
 

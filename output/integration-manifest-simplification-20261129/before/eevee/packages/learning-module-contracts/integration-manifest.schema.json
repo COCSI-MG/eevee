@@ -1,0 +1,320 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "EEVEE integration manifest v1",
+  "description": "Reviewed module identity, presentation, package.json pointers, routing and activity contract. Credentials belong in server environment/Secrets.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "contract": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "package": {
+          "const": "@cocsi-mg/eevee-learning-module-contracts"
+        },
+        "version": {
+          "const": "0.2.0"
+        },
+        "activityApiVersion": {
+          "const": 1
+        }
+      },
+      "required": [
+        "package",
+        "version",
+        "activityApiVersion"
+      ]
+    },
+    "packageDefinitions": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 8,
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{0,62}$"
+      },
+      "description": "Paths to actual npm package.json files, relative to this manifest. These are not module IDs.",
+      "additionalProperties": {
+        "type": "string",
+        "maxLength": 200,
+        "pattern": "^(?:\\.\\./)?(?:[a-zA-Z0-9_-]+/)*package\\.json$"
+      }
+    },
+    "moduleDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,62}$"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "icon": {
+          "enum": [
+            "terminal",
+            "database",
+            "book-open",
+            "code",
+            "calculator",
+            "flask",
+            "network",
+            "clipboard-list",
+            "puzzle"
+          ]
+        },
+        "route": {
+          "type": "string",
+          "pattern": "^/(?:ninetails|modules/[a-z][a-z0-9-]{0,62})/$"
+        },
+        "healthPath": {
+          "type": "string",
+          "pattern": "^/(?:ninetails|modules/[a-z][a-z0-9-]{0,62})/api/healthz$"
+        },
+        "status": {
+          "const": "active"
+        },
+        "allowedRoles": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 3,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "admin",
+              "professor",
+              "aluno"
+            ]
+          }
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "description",
+        "icon",
+        "route",
+        "healthPath",
+        "status",
+        "allowedRoles"
+      ]
+    },
+    "routing": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "frontendPort": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65535
+        },
+        "backendPort": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65535
+        },
+        "websocketPort": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65535
+        },
+        "preservePrefix": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "frontendPort",
+        "backendPort",
+        "preservePrefix"
+      ]
+    },
+    "provider": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,62}$"
+        },
+        "credentialEnv": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]{0,100}$"
+        },
+        "schema": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9.-]*/v[1-9][0-9]*$"
+        },
+        "publicContentSchema": {
+          "type": "object",
+          "description": "Reviewed public content allowlist, required by the host for a new content schema."
+        },
+        "experience": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{0,62}$"
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "routePrefix": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "routeTemplate": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000
+            },
+            "capabilities": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 16,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            }
+          },
+          "required": [
+            "id",
+            "label",
+            "routePrefix",
+            "routeTemplate",
+            "capabilities"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "credentialEnv",
+        "schema",
+        "experience"
+      ]
+    },
+    "experience": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,62}$"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "routePrefix": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "routeTemplate": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "moduleId": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,62}$"
+        },
+        "credentialEnv": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]{0,100}$"
+        },
+        "providerIds": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "authoringProviderIds": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "defaultForProviders": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "allowClosedView": {
+          "type": "boolean"
+        },
+        "capabilitiesAny": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 16,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        }
+      },
+      "required": [
+        "id",
+        "moduleId",
+        "label",
+        "credentialEnv",
+        "providerIds",
+        "routePrefix",
+        "routeTemplate",
+        "capabilitiesAny"
+      ]
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "contract",
+    "packageDefinitions",
+    "moduleDefinition",
+    "routing"
+  ],
+  "not": {
+    "required": [
+      "provider",
+      "experience"
+    ]
+  }
+}

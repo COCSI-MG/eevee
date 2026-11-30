@@ -1,3 +1,4 @@
+import { typescriptApi } from "./language-api";
 import { WorkerType } from "@/app/interface/platform-api/worker";
 import {
   findWorkerEditorConfig,
@@ -13,14 +14,13 @@ type MonacoNamespace = typeof import("monaco-editor");
 export function getCompilerOptions(
   monaco: MonacoNamespace,
   workerType?: WorkerType | string,
-): import("monaco-editor").languages.typescript.CompilerOptions {
-  const ts = monaco.languages.typescript;
-  const preset =
-    findWorkerEditorConfig(workerType)?.compilerPreset ?? "node";
+): import("monaco-editor").typescript.CompilerOptions {
+  const ts = typescriptApi(monaco);
+  const preset = findWorkerEditorConfig(workerType)?.compilerPreset ?? "node";
 
   const jsxAutomatic = ts.JsxEmit.ReactJSX ?? ts.JsxEmit.React;
 
-  const base: import("monaco-editor").languages.typescript.CompilerOptions = {
+  const base: import("monaco-editor").typescript.CompilerOptions = {
     allowJs: true,
     checkJs: false,
     allowNonTsExtensions: true,
@@ -41,15 +41,13 @@ export function getCompilerOptions(
 }
 
 function compilerOptionsForPreset(
-  ts: MonacoNamespace["languages"]["typescript"],
+  ts: MonacoNamespace["typescript"],
   preset: MonacoCompilerPreset,
-  base: import("monaco-editor").languages.typescript.CompilerOptions,
-  jsxAutomatic: import("monaco-editor").languages.typescript.JsxEmit,
-): import("monaco-editor").languages.typescript.CompilerOptions {
-
+  base: import("monaco-editor").typescript.CompilerOptions,
+  jsxAutomatic: import("monaco-editor").typescript.JsxEmit,
+): import("monaco-editor").typescript.CompilerOptions {
   switch (preset) {
     case "nest":
-
       return {
         ...base,
         module: ts.ModuleKind.CommonJS,
@@ -61,7 +59,6 @@ function compilerOptionsForPreset(
       };
 
     case "grpc":
-
       return {
         ...base,
         module: ts.ModuleKind.CommonJS,
@@ -69,7 +66,6 @@ function compilerOptionsForPreset(
       };
 
     case "next":
-
       return {
         ...base,
         module: ts.ModuleKind.ESNext,
@@ -78,7 +74,6 @@ function compilerOptionsForPreset(
       };
 
     case "react":
-
       return {
         ...base,
         module: ts.ModuleKind.ESNext,
@@ -88,7 +83,6 @@ function compilerOptionsForPreset(
       };
 
     case "node":
-
       return {
         ...base,
         module: ts.ModuleKind.CommonJS,
@@ -112,7 +106,7 @@ export function applyLanguageDefaults(
     diagnosticCodesToIgnore: DIAGNOSTIC_CODES_TO_IGNORE,
   };
 
-  const { typescriptDefaults, javascriptDefaults } = monaco.languages.typescript;
+  const { typescriptDefaults, javascriptDefaults } = typescriptApi(monaco);
 
   typescriptDefaults.setCompilerOptions(options);
   typescriptDefaults.setDiagnosticsOptions(diagnostics);

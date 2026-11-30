@@ -1,3 +1,4 @@
+import { authenticateCredentials } from '@cocsi-mg/eevee-platform-auth';
 import { Injectable } from '@nestjs/common';
 import { LoginRequestDto } from './dto/request/login-request.dto';
 import { UserService } from 'src/user/user.service';
@@ -67,13 +68,25 @@ export class AuthService {
 
   async validateUserAndLogin(loginData: LoginRequestDto) {
     const { email, password } = loginData;
-    const user = await this.userService.findByEmail(email);
+    const user = await authenticateCredentials(
+      {
+        repository: {
+          findByLogin: (login) => this.userService.findByEmail(login),
+        },
+        password: {
+          verify: (secret, account) =>
+            HashUtils.comparePassword(secret, account.passwordHash),
+        },
+      },
+      email,
+      password,
+    );
 
-    if (user && HashUtils.comparePassword(password, user.passwordHash)) {
+    if (user) {
       return this.startSession({
         id: user.id,
         email: user.email,
-        role: user.role
+        role: user.role,
       });
     }
   }
@@ -86,13 +99,13 @@ export class AuthService {
       const createdUser = await this.userService.createOrReplace({
         ...registerData,
         email,
-        role: UserRole.STUDENT
+        role: UserRole.STUDENT,
       });
 
       return this.startSession({
         id: createdUser.id,
         email: createdUser.email,
-        role: UserRole.STUDENT
+        role: UserRole.STUDENT,
       });
     }
   }

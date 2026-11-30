@@ -1,3 +1,4 @@
+import { roleAllowed } from '@cocsi-mg/eevee-platform-auth';
 import {
   CanActivate,
   ExecutionContext,
@@ -20,20 +21,22 @@ export class RolesGuard implements CanActivate {
   canActivate(context: ExecutionContext): boolean {
     const roles = this.reflector.getAllAndOverride<UserRole[]>(ROLES_KEY, [
       context.getHandler(),
-      context.getClass()
+      context.getClass(),
     ]);
 
-    if (!roles?.length) return true
+    if (!roles?.length) return true;
 
-    const request = context.switchToHttp().getRequest<AuthenticatedRequest>()
-    const user = request.user
+    const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
+    const user = request.user;
 
     if (!user) throw new UnauthorizedException();
 
-    if (!user.role || !roles.includes(user.role)) {
-      throw new ForbiddenException('You do not have permission to access this route.')
+    if (!roleAllowed(user.role, roles)) {
+      throw new ForbiddenException(
+        'You do not have permission to access this route.',
+      );
     }
 
-    return true
+    return true;
   }
 }

@@ -1,0 +1,60 @@
+{
+  "name": "@cocsi-mg/eevee-integration-module",
+  "version": "0.2.0",
+  "description": "Shared EEVEE integration protocol, simple manifests and server/browser clients.",
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/COCSI-MG/eevee.git",
+    "directory": "packages/integration-module"
+  },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "typesVersions": {
+    "*": {
+      "legacy-assessment": [
+        "dist/legacy-assessment.d.ts"
+      ]
+    }
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "require": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json",
+    "./integration-manifest.schema.json": "./integration-manifest.schema.json",
+    "./legacy-assessment": {
+      "types": "./dist/legacy-assessment.d.ts",
+      "require": "./dist/legacy-assessment.js",
+      "default": "./dist/legacy-assessment.js"
+    }
+  },
+  "files": [
+    "dist",
+    "integration-manifest.schema.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "clean": "node scripts/clean.cjs",
+    "build": "tsc -p tsconfig.json && node scripts/build-manifest-schema.cjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "format": "prettier --write src test scripts README.md",
+    "format:check": "prettier --check src test scripts README.md",
+    "test": "npm run build && node --test test/*.test.cjs",
+    "prepublishOnly": "npm run clean && npm run build && npm test"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.5",
+    "prettier": "3.9.10",
+    "typescript": "5.9.3"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "Apache-2.0"
+}

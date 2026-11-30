@@ -1,0 +1,22 @@
+[
+  {
+    "app": "eevee/platform-api",
+    "renamedSdkLoaded": true
+  },
+  {
+    "app": "eevee/front",
+    "renamedSdkLoaded": true
+  },
+  {
+    "app": "ESPEON/backend",
+    "renamedSdkLoaded": true
+  },
+  {
+    "app": "ninetails",
+    "renamedSdkLoaded": true
+  },
+  {
+    "app": "learning-exercises",
+    "renamedSdkLoaded": true
+  }
+]

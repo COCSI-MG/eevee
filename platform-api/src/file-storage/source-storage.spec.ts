@@ -32,7 +32,10 @@ const { verifyGrant } = require(
   resolve(process.cwd(), '../file-storage-api/dist/grants.js'),
 );
 
-describe('local file-storage API integration', () => {
+// The real service deliberately rejects Windows directory durability. Run this
+// integration on Linux (also exercised by scripts/jest-linux-storage.cjs).
+const describeWithStorage = process.platform === 'win32' ? describe.skip : describe;
+describeWithStorage('local file-storage API integration', () => {
   const secret = 'local-synthetic-storage-secret-do-not-use-in-production';
   let server: any, store: any, root: string;
   const saved = { ...process.env };
@@ -181,7 +184,7 @@ describe('local file-storage API integration', () => {
     };
     const read = () => AttemptService.prototype.findSubmittedWorkForAdmin.call(context, 1, 1, 12);
     await expect(read()).resolves.toMatchObject({ attemptId: 12, files });
-    expect(context.classAccess.assertAssignmentAccess).toHaveBeenCalledWith(1, true);
+    expect(context.classAccess.assertAssignmentAccess).toHaveBeenCalledWith(1, true, true);
     expect(context.attemptRepository.findOne).toHaveBeenCalledWith(expect.objectContaining({
       where: { id: 12, assignmentId: 1, userId: 1 },
     }));
@@ -223,14 +226,14 @@ describe('local file-storage API integration', () => {
       const answerKey = '/v1/assignment-storage/1/answer-key/grant';
 
       const regular = await http.get(workspace).expect('Cache-Control', 'no-store').expect(200);
-      expect(classAccess.assertAssignmentAccess).toHaveBeenLastCalledWith(1, false);
+      expect(classAccess.assertAssignmentAccess).toHaveBeenLastCalledWith(1, false, true);
       expect(assignmentAlerts.assertCurrentUserNotSuspended).toHaveBeenLastCalledWith(1);
       expect(verifyGrant(secret, regular.body.token, 'eevee-u1-a1', 'write').scope).toBe('eevee-u1-a1');
       await http.get(answerKey).expect(403);
 
       role = UserRole.TEACHER;
       const teacher = await http.get(answerKey).expect('Cache-Control', 'no-store').expect(200);
-      expect(classAccess.assertAssignmentAccess).toHaveBeenLastCalledWith(1, true);
+      expect(classAccess.assertAssignmentAccess).toHaveBeenLastCalledWith(1, true, true);
       expect(verifyGrant(secret, teacher.body.token, 'eevee-u1-a1-answer-key', 'write').scope).toBe(
         'eevee-u1-a1-answer-key',
       );

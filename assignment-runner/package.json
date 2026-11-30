@@ -26,6 +26,7 @@
     "script:generate-jwt-key": "node -e \"console.log(require('crypto').randomBytes(60).toString('base64'))\""
   },
   "dependencies": {
+    "@cocsi-mg/eevee-file-storage": "file:../packages/file-storage",
     "@eevee/execution-contracts": "file:../packages/execution-contracts",
     "@nestjs/bullmq": "^11.0.4",
     "@nestjs/common": "^11.1.9",
@@ -41,11 +42,10 @@
     "@nestjs/throttler": "^6.5.0",
     "@nestjs/typeorm": "^11.0.0",
     "@nestjs/websockets": "^11.1.28",
-    "bcrypt": "^5.1.1",
+    "bcrypt": "6.0.0",
     "bullmq": "^5.72.0",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.14.1",
-    "kubernetes-client": "^9.0.0",
     "nestjs-cls": "^5.2.0",
     "openai": "^6.34.0",
     "passport-jwt": "^4.0.1",
@@ -53,7 +53,14 @@
     "pg": "^8.13.1",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1",
-    "typeorm": "^0.3.20"
+    "typeorm": "^0.3.20",
+    "@cocsi-mg/eevee-platform-runtime": "file:../packages/platform-runtime",
+    "@kubernetes/client-node": "2.0.2"
+  },
+  "overrides": {
+    "@kubernetes/client-node": {
+      "undici": "7.30.2"
+    }
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.2.0",

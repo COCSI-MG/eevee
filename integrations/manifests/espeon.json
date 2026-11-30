@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "id": "espeon",
+  "label": "ESPEON",
+  "description": "Exercícios SQL e exploração de bancos de dados.",
+  "icon": "database",
+  "taskType": "sql",
+  "launch": "home?activity={activityId}&classId={classId}",
+  "health": "api/healthz"
+}

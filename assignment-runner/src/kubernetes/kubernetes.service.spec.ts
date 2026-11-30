@@ -1,6 +1,6 @@
-jest.mock('kubernetes-client', () => ({
-  Client1_13: jest.fn().mockImplementation(() => ({})),
-  config: {
+jest.mock('./cluster-client', () => ({
+  ClusterClient: jest.fn().mockImplementation(() => ({})),
+  clusterConfig: {
     fromKubeconfig: jest.fn(() => ({})),
     getInCluster: jest.fn(() => ({})),
   },

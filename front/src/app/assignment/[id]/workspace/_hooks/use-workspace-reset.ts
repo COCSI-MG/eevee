@@ -8,7 +8,7 @@ import React from "react";
 import {
   createInitialWorkspaceTree,
   findFirstFile,
-  getAssignmentBoilerplate,
+  getAssignmentFileContent,
 } from "../_utils/workspace.utils";
 
 interface UseWorkspaceResetParams {
@@ -37,7 +37,7 @@ export function useWorkspaceReset({
 
       if (firstFile) {
         const firstFileContent =
-          firstFile.content ?? getAssignmentBoilerplate(assignmentToReset);
+          firstFile.content ?? getAssignmentFileContent(assignmentToReset, firstFile.path);
 
         firstFile.content = firstFileContent;
 

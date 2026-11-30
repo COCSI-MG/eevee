@@ -1,4 +1,4 @@
-import { NotFoundException } from '@nestjs/common';
+import { ForbiddenException, NotFoundException } from '@nestjs/common';
 import { UserRole } from 'src/user/user-role';
 import { RequestContextService } from 'src/request-context/request-context.service';
 import { ClassAccessService } from './class-access.service';
@@ -12,7 +12,7 @@ describe('ClassAccessService', () => {
   ;
   const classes = { findOne: jest.fn() };
   const enrollments = { findOne: jest.fn() };
-  const assignments = {};
+  const assignments = { findOne: jest.fn() };
   const templates = {};
   const requestContext = { getUser: jest.fn() };
   const service = new ClassAccessService(
@@ -40,6 +40,17 @@ describe('ClassAccessService', () => {
       where: { id: 4 },
       withDeleted: true
     });
+  });
+
+  it('blocks workspace grants when a module is disabled while retaining read-only access to history', async () => {
+    requestContext.getUser.mockReturnValue({userId:20,role:UserRole.STUDENT});
+    classes.findOne.mockResolvedValue({...archivedClass,deletedAt:null,activityModules:['ninetails']});
+    const assignment = {id:11,classId:4,activityModuleId:'eevee'};
+    assignments.findOne.mockResolvedValue(assignment);
+    await expect(service.assertAssignmentAccess(11)).resolves.toBe(assignment);
+    await expect(service.assertAssignmentAccess(11,false,true)).rejects.toBeInstanceOf(ForbiddenException);
+    assignment.activityModuleId = 'ninetails';
+    await expect(service.assertAssignmentAccess(11,false,true)).resolves.toBe(assignment);
   });
 
   it('limits teachers to their currently assigned classes', async () => {

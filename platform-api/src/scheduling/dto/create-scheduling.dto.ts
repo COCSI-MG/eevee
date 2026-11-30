@@ -1,6 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import {
   IsNumber,
+  IsBoolean,
   IsObject,
   IsOptional,
   IsString,
@@ -10,6 +11,11 @@ import {
 import { CreateWorkerDto } from 'src/worker/dto/create-worker.dto';
 
 export class CreateSchedulingDto extends CreateWorkerDto {
+  @ApiProperty({ required: false, description: 'Reject reuse of a preview already evaluating a different source revision' })
+  @IsOptional()
+  @IsBoolean()
+  requireFreshPreview?: boolean;
+
   @ApiProperty({ required: false, description: 'Immutable source snapshot ID for this execution' })
   @IsOptional()
   @IsString()

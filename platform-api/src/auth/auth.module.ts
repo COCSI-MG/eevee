@@ -22,6 +22,7 @@ import { getAuthSessionTtlSeconds } from './auth-cookie.util';
 @Module({
   controllers: [AuthController],
   providers: [AuthService, PasswordResetService, RefreshSessionService, SessionCleanupConsumer, LocalStrategy, JwtStrategy, JwtAuthGuard],
+  exports: [JwtAuthGuard],
   imports: [
     TypeOrmModule.forFeature([PasswordReset, RefreshSession, User]),
     JwtModule.registerAsync({

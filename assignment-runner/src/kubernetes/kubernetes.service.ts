@@ -1,5 +1,5 @@
 import { Injectable, Logger } from "@nestjs/common";
-import { Client1_13, config } from "kubernetes-client";
+import { ClusterClient as Client1_13, clusterConfig as config } from './cluster-client';
 import {
   DEFAULT_NAMESPACE,
   JOB_HOST_ALIASES,
@@ -28,6 +28,13 @@ export class KubernetesService {
   private reportClient: InstanceType<typeof Client1_13> | null = null;
 
   constructor() {}
+
+  async checkReadiness(): Promise<void> {
+    const health = new Client1_13({ config: { timeout: 1500 } });
+    await health.api.v1.namespaces(DEFAULT_NAMESPACE).pods.get({
+      qs: { limit: 1, labelSelector: 'eevee.health-probe=readiness' },
+    });
+  }
 
   private appendConfigMapVolumesAndMounts(
     configMaps: NonNullable<KubernetesJobOptions["configMap"]>,
@@ -181,6 +188,56 @@ export class KubernetesService {
       this.deleteJob(jobName),
       this.deletePodsByJobName(jobName),
     ]);
+  }
+
+  /** Strict platform cancellation. Legacy best-effort cleanup remains unchanged. */
+  async deleteJobAndPodsStrict(jobName: string, timeoutMs = 30_000): Promise<void> {
+    const unconfirmed = (reason: string) => Object.assign(
+      new Error(`Cancellation of ${jobName} is unconfirmed: ${reason}`),
+      { code: 'CANCELLATION_UNCONFIRMED' },
+    );
+    const isNotFound = (error: any) =>
+      (error?.statusCode ?? error?.response?.statusCode ?? error?.code) === 404;
+    const deadline = Date.now() + timeoutMs;
+    const bounded = async <T>(operation: Promise<T>): Promise<T> => {
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      try {
+        return await Promise.race([operation, new Promise<never>((_, reject) => {
+          timer = setTimeout(() => reject(unconfirmed('deadline elapsed')), Math.max(0, deadline - Date.now()));
+        })]);
+      } finally { if (timer) clearTimeout(timer); }
+    };
+    const endpoint = this.client.apis.batch.v1.namespaces(DEFAULT_NAMESPACE).jobs(jobName);
+    let initial: any;
+    try { initial = await bounded(endpoint.get()); }
+    catch (error) {
+      if (isNotFound(error)) throw unconfirmed('Job missing at start; creation may still be in flight');
+      throw error;
+    }
+    const uid = initial?.body?.metadata?.uid;
+    if (!uid) throw unconfirmed('initial Job identity missing');
+    try {
+      await bounded(endpoint.delete({
+        qs: { propagationPolicy: 'Foreground' },
+        body: { propagationPolicy: 'Foreground', preconditions: { uid } },
+      }));
+    } catch (error) { if (!isNotFound(error)) throw error; }
+    for (;;) {
+      let current: any;
+      let absent = false;
+      try { current = await bounded(endpoint.get()); }
+      catch (error) { if (!isNotFound(error)) throw error; absent = true; }
+      if (!absent && current?.body?.metadata?.uid !== uid) throw unconfirmed('Job identity changed or response missing');
+      const terminalJob = absent || current.body?.status?.conditions?.some(
+        (condition: any) => ['Complete', 'Failed'].includes(condition.type) && condition.status === 'True',
+      );
+      const pods = await bounded(this.getJobPods(jobName));
+      if (!Array.isArray(pods)) throw unconfirmed('Pod list missing');
+      const terminalPods = pods.every((pod: any) => ['Succeeded', 'Failed'].includes(pod.status?.phase));
+      if (terminalJob && terminalPods) return;
+      if (Date.now() >= deadline) throw unconfirmed('Job or Pods are still active');
+      await bounded(new Promise<void>((resolve) => setTimeout(resolve, Math.min(200, Math.max(0, deadline - Date.now())))));
+    }
   }
 
   async getJobPods(jobName: string) {
@@ -409,6 +466,7 @@ export class KubernetesService {
         .jobs.post({
           body: jobManifest,
         });
+      await options?.afterCreate?.();
       this.logger.debug(`Job ${jobName} created`);
       if (options?.seedSql) {
         try {

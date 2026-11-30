@@ -44,6 +44,11 @@ config:
   AUTH_ROTATION_GRACE_SECONDS: "15"
   AUTH_SESSION_HISTORY_DAYS: "7"
   AUTH_SESSION_CLEANUP_CRON: "0 3 * * *"
+  # Comma-separated reviewed module IDs. A module remains invisible and cannot
+  # receive a session until it appears here and its gateway route is enabled.
+  PLATFORM_MODULES_ENABLED: ""
+  PLATFORM_MODULE_SESSION_ISSUER: "eevee-platform"
+  PLATFORM_MODULE_SESSION_TTL_SECONDS: "600"
 # -----------------------------------------------------------------------------
 # Sensitive values. The Secret is expected to already exist in the namespace —
 # Helm only references it by name (see README for creation steps). Set
@@ -245,6 +250,78 @@ front:
       memory: 384Mi
 
 # -----------------------------------------------------------------------------
+# Reviewed micro front-end routes. Each module is deployed by its own chart;
+# this umbrella chart is deliberately the single public route concentrator.
+# The shared module-session secret is provisioned out-of-band and mounted only
+# when a module is enabled.
+# -----------------------------------------------------------------------------
+platformModules:
+  ninetails:
+    id: ninetails
+    enabled: false
+    integrationEnabled: false
+    preservePrefix: true
+    routePrefix: /ninetails
+    # Default Ninetails release/name in its dedicated namespace. Override both
+    # service names when its release name, fullnameOverride or namespace differs.
+    frontendService: ninetails-ninetails-app.ninetails.svc
+    frontendPort: 3100
+    backendService: ninetails-ninetails-app.ninetails.svc
+    backendPort: 3100
+    websocketPort: null
+    sessionSecret:
+      name: eevee-platform-module-sessions
+      key: ninetails
+  espeon:
+    id: espeon
+    integrationEnabled: false
+    enabled: false
+    routePrefix: /modules/espeon
+    frontendService: espeon-frontend-service
+    frontendPort: 80
+    backendService: espeon-backend-service
+    backendPort: 3000
+    websocketPort: 3001
+    sessionSecret:
+      name: eevee-platform-module-sessions
+      key: espeon
+    integrationCredential:
+      name: eevee-integration-module-credentials
+      key: espeon
+  sqlPractice:
+    id: sql-practice
+    integrationEnabled: true
+    enabled: false
+    routePrefix: /modules/sql-practice
+    frontendService: sql-practice-frontend-service
+    frontendPort: 80
+    backendService: sql-practice-backend-service
+    backendPort: 3000
+    websocketPort: null
+    sessionSecret:
+      name: eevee-platform-module-sessions
+      key: sql-practice
+    integrationCredential:
+      name: eevee-integration-module-credentials
+      key: sql-practice
+  architectureForms:
+    id: architecture-forms
+    integrationEnabled: true
+    enabled: false
+    routePrefix: /modules/architecture-forms
+    frontendService: architecture-forms-frontend-service
+    frontendPort: 80
+    backendService: architecture-forms-backend-service
+    backendPort: 3000
+    websocketPort: null
+    sessionSecret:
+      name: eevee-platform-module-sessions
+      key: architecture-forms
+    integrationCredential:
+      name: eevee-integration-module-credentials
+      key: architecture-forms
+
+# -----------------------------------------------------------------------------
 # Single external entrypoint (NodePort) that path-routes to frontend and API.
 # -----------------------------------------------------------------------------
 entrypointGateway:
@@ -307,3 +384,9 @@ egressProxy:
     limits:
       cpu: 200m
       memory: 256Mi
+
+# Reviewed generic activity providers; credentials remain in existing Secrets.
+activityProviders: []
+activityExperiences: []
+moduleDefinitions: []
+moduleHealthUrls: {}

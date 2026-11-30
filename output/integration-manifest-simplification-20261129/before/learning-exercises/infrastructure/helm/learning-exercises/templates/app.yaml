@@ -1,0 +1,57 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: learning-exercises-service
+spec:
+  selector: {app: learning-exercises}
+  ports: [{name: http, port: 3202, targetPort: http}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: learning-exercises
+spec:
+  replicas: {{ .Values.replicas }}
+  selector:
+    matchLabels: {app: learning-exercises}
+  template:
+    metadata:
+      labels: {app: learning-exercises}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+      containers:
+        - name: app
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports: [{name: http, containerPort: 3202}]
+          env:
+            - name: PUBLIC_ORIGIN
+              value: {{ required "Set publicOrigin to the EEVEE HTTPS origin" .Values.publicOrigin | quote }}
+            - name: EEVEE_ACTIVITY_API_URL
+              value: {{ tpl .Values.hostApiUrl . | quote }}
+            - name: LEARNING_MODULE_SERVICE_CREDENTIAL
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.credentialSecret.name }}
+                  key: {{ .Values.credentialSecret.key }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          readinessProbe:
+            httpGet: {path: /modules/learning-exercises/api/healthz, port: http}
+          livenessProbe:
+            httpGet: {path: /modules/learning-exercises/api/healthz, port: http}
+          volumeMounts: [{name: tmp, mountPath: /tmp}]
+      volumes: [{name: tmp, emptyDir: {sizeLimit: 64Mi}}]

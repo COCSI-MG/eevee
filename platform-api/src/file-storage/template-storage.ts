@@ -1,4 +1,5 @@
-import { createHash, createHmac } from 'node:crypto';
+import { createHash } from 'node:crypto';
+import { issueFileStorageGrant } from '@cocsi-mg/eevee-file-storage';
 import { storageLimits } from './storage-limits';
 
 const TEMPLATE_SCOPE = /^eevee-template-t[1-9]\d*$/;
@@ -46,13 +47,19 @@ export function safeTemplateFileName(value: string): string {
 function config() {
   const secret = process.env.EEVEE_STORAGE_SIGNING_SECRET;
   if (!secret || secret.length < 32) {
-    throw new TemplateStorageError('Template storage signing secret is not configured', true);
+    throw new TemplateStorageError(
+      'Template storage signing secret is not configured',
+      true,
+    );
   }
   let url: URL;
   try {
     url = new URL(process.env.EEVEE_STORAGE_URL || 'http://127.0.0.1:3020');
   } catch {
-    throw new TemplateStorageError('Invalid internal template storage URL', true);
+    throw new TemplateStorageError(
+      'Invalid internal template storage URL',
+      true,
+    );
   }
   if (
     url.protocol !== 'http:' ||
@@ -63,7 +70,10 @@ function config() {
     url.search ||
     url.hash
   ) {
-    throw new TemplateStorageError('Template storage must use an internal URL', true);
+    throw new TemplateStorageError(
+      'Template storage must use an internal URL',
+      true,
+    );
   }
   return { secret, url: url.origin };
 }
@@ -77,18 +87,7 @@ function grant(
   if (!TEMPLATE_SCOPE.test(scope) || (snapshotId && !DIGEST.test(snapshotId))) {
     throw new TemplateStorageError('Invalid template storage grant');
   }
-  const encoded = Buffer.from(
-    JSON.stringify({
-      aud: 'eevee-file-storage-v1',
-      scope,
-      permissions,
-      exp: Math.floor(Date.now() / 1000) + 300,
-      ...(snapshotId ? { snapshotId } : {}),
-    }),
-  ).toString('base64url');
-  return `${encoded}.${createHmac('sha256', secret)
-    .update(encoded)
-    .digest('base64url')}`;
+  return issueFileStorageGrant({ secret, scope, permissions, snapshotId });
 }
 
 async function request(
@@ -124,7 +123,8 @@ async function json(response: Response, maxBytes = 128 * 1024): Promise<any> {
     throw new TemplateStorageError('Template storage response is too large');
   }
   const body = Buffer.from(await response.arrayBuffer());
-  if (body.length > maxBytes) throw new TemplateStorageError('Template storage response is too large');
+  if (body.length > maxBytes)
+    throw new TemplateStorageError('Template storage response is too large');
   try {
     return JSON.parse(body.toString('utf8'));
   } catch {
@@ -152,7 +152,8 @@ function files(value: unknown): Record<string, StoredTemplateFile> {
       throw new TemplateStorageError('Invalid template storage file reference');
     }
     total += (ref as StoredTemplateFile).size;
-    if (total > limits.maxProjectBytes) throw new TemplateStorageError('Template resources exceed byte limit');
+    if (total > limits.maxProjectBytes)
+      throw new TemplateStorageError('Template resources exceed byte limit');
     result[name] = {
       digest: (ref as StoredTemplateFile).digest,
       size: (ref as StoredTemplateFile).size,
@@ -165,7 +166,11 @@ async function workspace(scope: string) {
   const raw = await json(
     await request(`/v1/${scope}/workspace`, grant(scope, ['read'])),
   );
-  if (!Number.isSafeInteger(raw?.revision) || raw.revision < 0 || raw.scope !== scope) {
+  if (
+    !Number.isSafeInteger(raw?.revision) ||
+    raw.revision < 0 ||
+    raw.scope !== scope
+  ) {
     throw new TemplateStorageError('Invalid template storage workspace');
   }
   return { revision: raw.revision as number, files: files(raw.files) };
@@ -196,28 +201,46 @@ export async function storeTemplateFile(
   const fileName = safeTemplateFileName(originalName);
   const { maxFileBytes } = storageLimits();
   if (bytes.length > maxFileBytes) {
-    throw new TemplateStorageError(`Template resource exceeds ${maxFileBytes} bytes`);
+    throw new TemplateStorageError(
+      `Template resource exceeds ${maxFileBytes} bytes`,
+    );
   }
   // API callers supply the SQL-committed manifest: workspace may contain an
   // orphaned write after a SQL rollback. Never merge those uncommitted files.
-  const baseFiles = committedFiles === undefined ? undefined : files(committedFiles);
+  const baseFiles =
+    committedFiles === undefined ? undefined : files(committedFiles);
   const scope = templateStorageScope(templateId);
   const digest = createHash('sha256').update(bytes).digest('hex');
   await request(`/v1/${scope}/blobs/${digest}`, grant(scope, ['write']), {
     method: 'PUT',
     headers: { 'Content-Type': 'application/octet-stream' },
-    body: bytes,
+    body: new Uint8Array(bytes),
   });
 
   for (let attempt = 0; attempt < 3; attempt++) {
     const current = await workspace(scope);
-    const nextFiles = { ...(baseFiles ?? current.files), [fileName]: { digest, size: bytes.length } };
-    const saved = await request(`/v1/${scope}/workspace`, grant(scope, ['write']), {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json', 'If-Match': String(current.revision) },
-      body: JSON.stringify({ files: nextFiles }),
-    }).catch((error) => {
-      if (error instanceof TemplateStorageError && !error.unavailable && attempt < 2) return null;
+    const nextFiles = {
+      ...(baseFiles ?? current.files),
+      [fileName]: { digest, size: bytes.length },
+    };
+    const saved = await request(
+      `/v1/${scope}/workspace`,
+      grant(scope, ['write']),
+      {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'If-Match': String(current.revision),
+        },
+        body: JSON.stringify({ files: nextFiles }),
+      },
+    ).catch((error) => {
+      if (
+        error instanceof TemplateStorageError &&
+        !error.unavailable &&
+        attempt < 2
+      )
+        return null;
       throw error;
     });
     if (!saved) continue;

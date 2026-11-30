@@ -3,8 +3,7 @@
 import { ClassesService } from "@/app/integration/platform-api/classes";
 import { Class } from "@/app/interface/platform-api/class";
 import { ExamService } from "@/app/integration/platform-api/exam";
-import { LearningActivities } from "@/app/integration/platform-api/learning-activity";
-import { LearningActivityKind } from "@/app/interface/platform-api/learning-activity";
+import { Activities } from "@/app/integration/platform-api/activity";
 import {
   Card,
   CardContent,
@@ -28,7 +27,7 @@ function ClassActivityLinks({ cls }: { cls: Class }) {
   const { user } = useAuthContext();
   const learning = useQuery({
     queryKey: ["learning-activities", cls.id, user?.userId],
-    queryFn: () => LearningActivities.list(cls.id),
+    queryFn: () => Activities.catalog(cls.id),
     enabled: !cls.activityCounts,
   });
   const exams = useQuery({
@@ -58,7 +57,7 @@ function ClassActivityLinks({ cls }: { cls: Class }) {
       label: "Práticas",
       count:
         cls.activityCounts?.practices ??
-        learning.data?.filter((a) => a.kind === LearningActivityKind.PRACTICE)
+        learning.data?.filter((a) => a.assessment.mode === "practice")
           .length,
       href: `/classes/${cls.id}?view=learning`,
       icon: FlaskConical,
@@ -68,7 +67,7 @@ function ClassActivityLinks({ cls }: { cls: Class }) {
       label: "Questionários",
       count:
         cls.activityCounts?.quizzes ??
-        learning.data?.filter((a) => a.kind === LearningActivityKind.QUIZ)
+        learning.data?.filter((a) => a.assessment.mode === "graded" && a.reference.providerId !== "assignments")
           .length,
       href: `/classes/${cls.id}?view=learning`,
       icon: ClipboardList,

@@ -17,6 +17,9 @@ export class Class {
   })
   description: string;
 
+  @Column({ type: 'jsonb', default: () => `'["eevee"]'::jsonb` })
+  activityModules: string[];
+
   @DeleteDateColumn({ nullable: true })
   deletedAt?: Date | null;
 

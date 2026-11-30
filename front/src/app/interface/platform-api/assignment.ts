@@ -53,6 +53,8 @@ export interface AnswerKey {
 }
 
 export interface Assignment {
+  activityModuleId?: string;
+  allowedExperiences?: string[];
   dependencies: string;
   id: number;
   classId: number;
@@ -128,6 +130,7 @@ export interface AssignmentImportProject extends AssignmentImportSource {
 }
 
 export interface CreateAssignmentRequest {
+  allowedExperiences?: string[];
   dependencies?: string;
   classId: number;
   title: string;
@@ -155,6 +158,7 @@ export interface CreateAssignmentRequest {
 }
 
 export interface UpdateAssignmentRequest {
+  allowedExperiences?: string[];
   dependencies?: string;
   id: number;
   classId: number;

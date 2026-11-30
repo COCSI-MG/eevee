@@ -11,6 +11,8 @@ type Workspace = {
 };
 // Accepted remote revisions for this browser session.
 const baselines = new Map<string, number>();
+const editorOwners = new Map<string, string>();
+const activeEditorOwners = new Map<string, string>();
 
 export type StorageWorkspace = {
   files: Record<string, string>;
@@ -136,7 +138,7 @@ function sameReferences(a: Workspace["files"], b: Workspace["files"]) {
 
 function digest(bytes: Uint8Array) {
   return crypto.subtle
-    .digest("SHA-256", bytes)
+    .digest("SHA-256", Uint8Array.from(bytes))
     .then((hash) =>
       Array.from(new Uint8Array(hash), (byte) =>
         byte.toString(16).padStart(2, "0"),
@@ -238,6 +240,8 @@ async function writeWorkspace(
       );
       signal?.throwIfAborted();
       const key = storageKey(grant);
+      let editorOwner = editorOwners.get(key);
+      if (!editorOwner) { editorOwner = crypto.randomUUID(); editorOwners.set(key, editorOwner); }
       const base = `${grant.url}/v1/${grant.scope}`;
       async function request(path: string, init: RequestInit = {}) {
         const send = () =>
@@ -334,6 +338,7 @@ async function writeWorkspace(
           headers: {
             "Content-Type": "application/json",
             "If-Match": String(remote.revision),
+            "X-EEVEE-Editor-Lease": editorOwner,
           },
           body: JSON.stringify({ files }),
         })
@@ -348,6 +353,7 @@ async function writeWorkspace(
         );
       }
       baselines.set(key, saved.revision);
+      activeEditorOwners.set(key, editorOwner);
       if (!kind) return { revision: saved.revision };
       const snapshot: { id: string } = await (
         await request("/snapshots", {
@@ -382,6 +388,21 @@ export function createStorageWorkspaceSync(
   draft: StorageDraft = "workspace",
 ) {
   let cachedGrant: StorageGrant | undefined;
+  signal.addEventListener('abort', () => {
+    if (!cachedGrant) return;
+    const grant = cachedGrant;
+    const key = storageKey(grant);
+    const owner = activeEditorOwners.get(key);
+    if (!owner) return;
+    activeEditorOwners.delete(key);
+    if (editorOwners.get(key) === owner) editorOwners.delete(key);
+    // Best-effort handoff; a failed unload request still expires after 90s.
+    void fetch(`${grant.url}/v1/${grant.scope}/lease`, {
+      method: 'DELETE', keepalive: true,
+      headers: { Authorization: `Bearer ${grant.token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ owner }),
+    }).catch(() => {});
+  }, { once: true });
 
   async function getGrant(refresh = false) {
     signal.throwIfAborted();

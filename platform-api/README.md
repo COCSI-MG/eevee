@@ -91,11 +91,7 @@ $ npm run test:cov
 
 ## Run seed
 
-For the professor's classes, guided labs and native questionnaires, use
-`make seed-classroom-preview` and `make seed-classroom` from the repository root.
-These commands create draft content and do not create accounts or enroll students.
-See [classroom seed documentation](scripts/seeds/classroom/README.md) for content,
-source corrections, validation and rerun behavior.
+The exercise curriculum and seeding now belong to the independent learning-exercises module. Use its preview/apply interface from a managed EEVEE class. See [external exercises](../docs/external-exercises.md) for ownership, migration and release wiring. The old seed:classroom commands stop without database writes.
 
 Just use this in development environment to populate the database with initial data.
 

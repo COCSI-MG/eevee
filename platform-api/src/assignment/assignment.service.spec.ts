@@ -229,7 +229,8 @@ describe('AssignmentService', () => {
 
     expect(assignmentRepository.find).toHaveBeenCalledWith({
       relationLoadStrategy: 'query',
-      relations: ['assignmentAttempts', 'class', 'class.userClasses']
+      relations: ['assignmentAttempts', 'class', 'class.userClasses'],
+      where: { activityModuleId: 'eevee' }
     });
     expect(requestContextService.getUser).toHaveBeenCalledTimes(1);
   });
@@ -245,7 +246,7 @@ describe('AssignmentService', () => {
     ]);
     expect(assignmentRepository.find).toHaveBeenCalledWith({
       select: { id: true, title: true, classId: true },
-      where: { classId: 5 },
+      where: { classId: 5, activityModuleId: 'eevee' },
       order: { title: 'ASC', id: 'ASC' },
     });
   });
@@ -979,7 +980,7 @@ describe('AssignmentService', () => {
       expect(classAccess.assertClassAccess).toHaveBeenCalledWith(1);
 
       expect(qb.where).toHaveBeenCalledWith('a.classId = :classId AND exam.id IS NULL');
-      expect(qb.andWhere).not.toHaveBeenCalled();
+      expect(qb.andWhere).toHaveBeenCalledWith("a.activityModuleId = 'eevee'");
     });
   });
 

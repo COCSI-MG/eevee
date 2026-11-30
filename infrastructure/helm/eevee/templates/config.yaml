@@ -5,6 +5,10 @@ metadata:
   labels:
     {{- include "eevee.labels" . | nindent 4 }}
 data:
+  ACTIVITY_PROVIDERS_JSON: {{ tpl (toJson .Values.activityProviders) . | quote }}
+  ACTIVITY_EXPERIENCES_JSON: {{ toJson .Values.activityExperiences | quote }}
+  PLATFORM_MODULE_DEFINITIONS_JSON: {{ tpl (toJson .Values.moduleDefinitions) . | quote }}
+  PLATFORM_MODULE_HEALTH_URLS_JSON: {{ tpl (toJson (default dict .Values.moduleHealthUrls)) . | quote }}
 {{- range $k, $v := .Values.config }}
   {{ $k }}: {{ $v | quote }}
 {{- end }}

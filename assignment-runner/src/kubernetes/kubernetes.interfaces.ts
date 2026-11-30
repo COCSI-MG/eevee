@@ -42,6 +42,8 @@ export interface KubernetesJobEnvVar {
 }
 
 export interface KubernetesJobOptions {
+  /** Trusted in-process control; never populated from worker payloads or serialized into the Job. */
+  afterCreate?: () => Promise<void>;
   seedSql?: { content: string; targetPath: string };
   configMap?: KubernetesJobConfigMap[];
   initContainers?: KubernetesJobInitContainer[];

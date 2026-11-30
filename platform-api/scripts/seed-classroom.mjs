@@ -1,0 +1,1 @@
+console.error('Classroom exercise catalogs now belong to the independent learning-exercises project. Open its module from an EEVEE class, select the class and curriculum, preview, then apply the links. No database changes were made. See docs/external-exercises.md.');process.exitCode=1;

@@ -10,3 +10,10 @@ export enum WorkerType {
   NODE_TERAORM = 'node_teraorm',
   PYTHON_DEFAULT = 'python_default',
 }
+
+/** Preserve historical DB values while executing them with the current profile. */
+export function canonicalWorkerType(value: string): WorkerType {
+  return (
+    value === 'node_react' ? WorkerType.NODE_REACTJS_CYPRESS : value
+  ) as WorkerType;
+}

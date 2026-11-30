@@ -1,0 +1,155 @@
+{
+  "config": {
+    "PLATFORM_MODULES_ENABLED": ""
+  },
+  "platformModules": {
+    "ninetails": {
+      "enabled": false
+    },
+    "espeon": {
+      "enabled": false,
+      "integrationEnabled": true
+    },
+    "learning-exercises": {
+      "id": "learning-exercises",
+      "enabled": false,
+      "integrationEnabled": true,
+      "preservePrefix": true,
+      "routePrefix": "/modules/learning-exercises",
+      "frontendService": "learning-exercises-service",
+      "frontendPort": 3202,
+      "backendService": "learning-exercises-service",
+      "backendPort": 3202,
+      "websocketPort": null,
+      "sessionSecret": {
+        "name": "eevee-platform-module-sessions",
+        "key": "learning-exercises"
+      },
+      "integrationCredential": {
+        "name": "eevee-integration-module-credentials",
+        "key": "learning-exercises"
+      }
+    }
+  },
+  "moduleDefinitions": [
+    {
+      "id": "ninetails",
+      "label": "Ninetails",
+      "description": "Ambiente de desenvolvimento com terminal, depuração e projetos persistentes.",
+      "icon": "terminal",
+      "route": "/ninetails/",
+      "healthPath": "/ninetails/api/healthz",
+      "status": "active",
+      "allowedRoles": [
+        "admin",
+        "professor",
+        "aluno"
+      ],
+      "healthEndpoint": "http://ninetails-app.ninetails.svc:3100/ninetails/api/healthz"
+    },
+    {
+      "id": "espeon",
+      "label": "ESPEON",
+      "description": "Exercícios SQL e exploração de bancos de dados.",
+      "icon": "database",
+      "route": "/modules/espeon/",
+      "healthPath": "/modules/espeon/api/healthz",
+      "status": "active",
+      "allowedRoles": [
+        "admin",
+        "professor",
+        "aluno"
+      ],
+      "healthEndpoint": "http://espeon-backend-service.{{ .Release.Namespace }}.svc:3000/healthz"
+    },
+    {
+      "id": "learning-exercises",
+      "label": "Exercícios",
+      "description": "SQL, sistemas numéricos, unidades e questionários.",
+      "icon": "book-open",
+      "route": "/modules/learning-exercises/",
+      "healthPath": "/modules/learning-exercises/api/healthz",
+      "status": "active",
+      "allowedRoles": [
+        "admin",
+        "professor",
+        "aluno"
+      ],
+      "healthEndpoint": "http://learning-exercises-service.{{ .Release.Namespace }}.svc:3202/modules/learning-exercises/api/healthz"
+    }
+  ],
+  "activityProviders": [
+    {
+      "id": "espeon",
+      "moduleId": "espeon",
+      "credentialEnv": "INTEGRATION_MODULE_ESPEON_SERVICE_CREDENTIAL",
+      "schema": "espeon.sql/v1",
+      "experience": {
+        "id": "espeon",
+        "label": "Abrir ESPEON",
+        "routePrefix": "/modules/espeon/",
+        "routeTemplate": "/modules/espeon/home?activity={activityId}&classId={classId}",
+        "capabilities": [
+          "sql.query/v1"
+        ]
+      },
+      "endpoint": "http://espeon-backend-service.{{ .Release.Namespace }}.svc:3000/activity-provider/v1"
+    }
+  ],
+  "activityExperiences": [
+    {
+      "id": "ninetails",
+      "moduleId": "ninetails",
+      "label": "Abrir Ninetails",
+      "credentialEnv": "INTEGRATION_MODULE_NINETAILS_SERVICE_CREDENTIAL",
+      "routePrefix": "/ninetails/",
+      "routeTemplate": "/ninetails/assignment/{activityId}",
+      "providerIds": [
+        "assignments"
+      ],
+      "capabilitiesAny": [
+        [
+          "eevee.assignment/v1",
+          "programming.source/v1",
+          "runtime.node/v1"
+        ],
+        [
+          "eevee.assignment/v1",
+          "programming.source/v1",
+          "runtime.python/v1"
+        ],
+        [
+          "eevee.assignment/v1",
+          "programming.source/v1",
+          "runtime.react/v1"
+        ]
+      ]
+    },
+    {
+      "id": "learning-exercises",
+      "moduleId": "learning-exercises",
+      "label": "Abrir Exercícios",
+      "credentialEnv": "INTEGRATION_MODULE_LEARNING_EXERCISES_SERVICE_CREDENTIAL",
+      "routePrefix": "/modules/learning-exercises/",
+      "routeTemplate": "/modules/learning-exercises/activity/{activityId}?classId={classId}",
+      "providerIds": [
+        "learning"
+      ],
+      "authoringProviderIds": [
+        "learning"
+      ],
+      "defaultForProviders": [
+        "learning"
+      ],
+      "allowClosedView": true,
+      "capabilitiesAny": [
+        [
+          "native.practice/v1"
+        ],
+        [
+          "native.quiz/v1"
+        ]
+      ]
+    }
+  ]
+}

@@ -11,6 +11,10 @@ import {
   Max,
   Min,
   ValidateNested,
+  IsArray,
+  ArrayMaxSize,
+  ArrayMinSize,
+  Matches,
 } from 'class-validator';
 import { IsNotBlank } from 'src/common/decorators/is-not-blank.decorator';
 import { NoSpecialCharacters } from 'src/common/decorators/no-special-characters.decorator';
@@ -50,6 +54,19 @@ export class AssignmentTemplateDto {
 }
 
 export class CreateAssignmentDto {
+  @IsOptional()
+  @IsString()
+  @Matches(/^[a-z][a-z0-9-]{0,62}$/)
+  activityModuleId?: string;
+
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(8)
+  @ArrayMinSize(1)
+  @IsString({ each: true })
+  @Matches(/^[a-z][a-z0-9-]{0,62}$/, { each: true })
+  allowedExperiences?: string[];
+
   @ApiProperty()
   @IsNumber()
   @IsNotEmpty()

@@ -33,14 +33,21 @@ import { ExecutionPlatformEventsModule } from './execution/execution-platform-ev
 import { LearningActivityModule } from './learning-activity/learning-activity.module';
 import { InvitationModule } from './invitation/invitation.module';
 import { DashboardModule } from './dashboard/dashboard.module';
+import { PlatformModulesModule } from './platform/modules/platform-modules.module';
+import { ModuleIntegrationModule } from './module-integration/module-integration.module';
 
 import { ClassAccessModule } from './auth/class-access.module';
+import { ActivityModule } from './platform/activities/activity.module';
+import { PlatformHealthModule } from './platform/modules/platform-health.module';
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
       // Compiled to dist/src/*.js — two levels up is the package root.
-      envFilePath: join(__dirname, '..', '..', '.env'),
+      envFilePath: [
+        join(__dirname, '..', '..', '.env'),
+        join(__dirname, '..', '..', '.env.integrations'),
+      ],
     }),
     ClsModule.forRoot({
       global: true,
@@ -77,7 +84,11 @@ import { ClassAccessModule } from './auth/class-access.module';
     ExecutionPlatformEventsModule,
     LearningActivityModule,
     InvitationModule,
-    DashboardModule
+    DashboardModule,
+    PlatformModulesModule,
+    ModuleIntegrationModule,
+    ActivityModule,
+    PlatformHealthModule,
   ],
   controllers: [AppController],
   providers: [

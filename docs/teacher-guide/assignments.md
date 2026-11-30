@@ -32,6 +32,10 @@ O tipo escolhido controla os templates exibidos nas etapas seguintes. A descriç
   <figcaption>Formulário de configuração básica de atividade</figcaption>
 </figure>
 
+## Ambientes permitidos
+
+Escolha os ambientes em que o estudante pode abrir esta mesma tarefa. O editor EEVEE é o padrão das atividades existentes. Quando o módulo estiver habilitado e o executor for compatível, autorize o Ninetails para permitir terminal e depuração. A seleção não duplica a tarefa, os arquivos, as tentativas ou a nota. A lista oferece apenas experiências compatíveis com o perfil selecionado; mantenha pelo menos um ambiente permitido.
+
 ## 2. Templates e parâmetros
 
 Selecione os templates compatíveis. Para cada um, preencha todos os parâmetros exibidos.

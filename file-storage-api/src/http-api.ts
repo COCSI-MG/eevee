@@ -28,6 +28,10 @@ interface Route {
 
 const routes: readonly Route[] = [
   {
+    path: /^\/v1\/([a-z0-9-]{1,100})\/lease$/,
+    methods: { POST: acquireEditingLease, DELETE: releaseEditingLease },
+  },
+  {
     path: /^\/v1\/([a-z0-9-]{1,100})\/workspace$/,
     methods: { GET: readWorkspace, PUT: saveWorkspace },
   },
@@ -119,7 +123,21 @@ async function saveWorkspace({
     fail(428, "If-Match revision required");
   }
   const { files } = await readJsonObject(request, bodyLimits.workspaceBodyBytes);
+  const owner = request.headers['x-eevee-editor-lease'];
+  if (owner !== undefined && typeof owner !== 'string') fail(400, 'Invalid editing lease');
+  store.assertEditingLease(scope, owner);
   sendJson(response, 200, store.saveWorkspace(scope, Number(revision), files));
+}
+
+async function acquireEditingLease({ request, response, store, scope }: StorageRequest): Promise<void> {
+  const body = await readJsonObject(request, 1024);
+  if (Object.keys(body).some(key => !['owner','experience','ttlSeconds'].includes(key))) fail(400, 'Invalid editing lease');
+  sendJson(response, 200, store.acquireEditingLease(scope, body.owner, body.experience, body.ttlSeconds));
+}
+async function releaseEditingLease({ request, response, store, scope }: StorageRequest): Promise<void> {
+  const body = await readJsonObject(request, 1024);
+  if (Object.keys(body).length !== 1 || typeof body.owner !== 'string') fail(400, 'Invalid editing lease');
+  sendJson(response, 200, store.releaseEditingLease(scope, body.owner));
 }
 
 function readBlob({ request, response, store, scope, id }: StorageRequest): void {
@@ -209,8 +227,8 @@ export function createRequestHandler(
     const method = request.method ?? "";
     if (method === "OPTIONS") {
       response.writeHead(204, {
-        "Access-Control-Allow-Headers": "Authorization, Content-Type, If-Match",
-        "Access-Control-Allow-Methods": "GET, HEAD, PUT, POST, OPTIONS",
+        "Access-Control-Allow-Headers": "Authorization, Content-Type, If-Match, X-EEVEE-Editor-Lease",
+        "Access-Control-Allow-Methods": "GET, HEAD, PUT, POST, DELETE, OPTIONS",
       }).end();
       return;
     }

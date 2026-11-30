@@ -68,13 +68,13 @@ export const useAssignmentForm = (existingAssignmentId?: number) => {
         templates: serializedTemplates,
       });
     },
-    onSuccess: () => {
+    onSuccess: (_saved, { newAssignment }) => {
       setUpsertError(null);
       toast({
         title: "Assignment saved successfully",
         description: "The assignment has been created/updated successfully.",
       });
-      push(Route.AdminAssignments);
+      push(`/admin/classes/${newAssignment.classId}`);
     },
     onError: (err: Error) => {
       setUpsertError({ message: err.message });

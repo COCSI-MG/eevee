@@ -1,7 +1,10 @@
+import { PlatformExecutionModule } from './platform/platform-execution.module';
 import { Module } from '@nestjs/common';
 import { BullModule } from '@nestjs/bullmq';
 import { CodeEvaluatorEngineModule } from './execution/execution-orchestrator.module';
 import { EXECUTION_REQUEST_QUEUE } from '@eevee/execution-contracts';
+import { RunnerHealthService } from './runner-health.service';
+import { KubernetesModule } from './kubernetes/kubernetes.module';
 
 @Module({
   imports: [
@@ -14,6 +17,9 @@ import { EXECUTION_REQUEST_QUEUE } from '@eevee/execution-contracts';
     }),
     BullModule.registerQueue({ name: EXECUTION_REQUEST_QUEUE }),
     CodeEvaluatorEngineModule,
+    PlatformExecutionModule,
+    KubernetesModule,
   ],
+  providers: [RunnerHealthService],
 })
 export class CodeEvaluatorEngineAppModule {}

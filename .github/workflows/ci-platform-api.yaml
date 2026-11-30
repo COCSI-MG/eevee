@@ -15,6 +15,10 @@ on:
     paths:
       - "platform-api/**"
       - "packages/execution-contracts/**"
+      - "packages/platform-auth/**"
+      - "packages/file-storage/**"
+      - "packages/integration-module/**"
+      - "packages/tsconfig.base.json"
       - "file-storage-api/**"
       - ".github/workflows/ci-platform-api.yaml"
 
@@ -47,6 +51,12 @@ jobs:
           cache: "npm"
           cache-dependency-path: platform-api/package-lock.json
       - run: npm ci
+      - name: Build shared libraries
+        run: |
+          for package in platform-auth file-storage integration-module; do
+            npm --prefix "../packages/$package" ci
+            npm --prefix "../packages/$package" run build
+          done
       - name: Build execution contracts
         run: ./node_modules/.bin/tsc -p ../packages/execution-contracts/tsconfig.json
       - name: Build the File Storage API test fixture

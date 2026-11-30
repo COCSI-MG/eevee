@@ -132,19 +132,20 @@ describe('ClassService', () => {
       description: 'Intro class',
       teacherId: null,
       deletedAt: null,
+      activityModules: ['eevee'],
       users: [],
     });
 
     expect(classRepository.create).toHaveBeenCalledWith({
       name: 'Algorithms',
       description: 'Intro class',
-      teacherId: null
+      teacherId: null, activityModules: ['eevee']
     });
     expect(classRepository.save).toHaveBeenCalledWith({
       id: 10,
       name: 'Algorithms',
       description: 'Intro class',
-      teacherId: null
+      teacherId: null, activityModules: ['eevee']
     });
     expect(userClassService.createMany).toHaveBeenCalledWith([
       { userId: 1, classId: 10 },
@@ -174,6 +175,7 @@ describe('ClassService', () => {
       description: 'New description',
       teacherId: null,
       deletedAt: null,
+      activityModules: ['eevee'],
       users: [],
     });
 

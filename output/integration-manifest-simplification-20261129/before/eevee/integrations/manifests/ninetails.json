@@ -1,0 +1,32 @@
+{
+  "$schema": "../../packages/learning-module-contracts/integration-manifest.schema.json",
+  "schemaVersion": 1,
+  "contract": {
+    "package": "@cocsi-mg/eevee-learning-module-contracts",
+    "version": "0.2.0",
+    "activityApiVersion": 1
+  },
+  "packageDefinitions": {
+    "app": "../package.json",
+    "editor-extension": "../runtime/extension/package.json"
+  },
+  "moduleDefinition": {
+    "id": "ninetails",
+    "label": "Ninetails",
+    "icon": "terminal",
+    "description": "Ambiente de desenvolvimento com terminal, depuração e projetos persistentes.",
+    "route": "/ninetails/",
+    "healthPath": "/ninetails/api/healthz",
+    "status": "active",
+    "allowedRoles": [
+      "admin",
+      "professor",
+      "aluno"
+    ]
+  },
+  "routing": {
+    "frontendPort": 3100,
+    "backendPort": 3100,
+    "preservePrefix": true
+  }
+}
