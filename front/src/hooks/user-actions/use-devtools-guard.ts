@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { isDevToolsViewport } from "./devtools-viewport";
 import { SecurityViolationReason } from "./types";
 
 interface UseDevToolsGuardOptions {
@@ -8,8 +9,6 @@ interface UseDevToolsGuardOptions {
 
 const DEVTOOLS_CHECK_INTERVAL_MS = 1000;
 const DEVTOOLS_DELAY_THRESHOLD_MS = 100;
-const DEVTOOLS_VIEWPORT_WIDTH_THRESHOLD_PX = 160;
-const DEVTOOLS_VIEWPORT_HEIGHT_THRESHOLD_PX = 320;
 const DEVTOOLS_PERFORMANCE_RATIO_THRESHOLD = 10;
 const NOISY_DETECTION_CONFIRMATION_COUNT = 3;
 const consoleLog = console.log.bind(console);
@@ -44,19 +43,14 @@ function getLargeObjectArray() {
 }
 
 function getDevToolsViewportReason(): SecurityViolationReason | null {
-  const widthDiff = window.outerWidth - window.innerWidth;
-  const heightDiff = window.outerHeight - window.innerHeight;
-
-  if (
-    window.outerWidth > 0 &&
-    window.outerHeight > 0 &&
-    (widthDiff > DEVTOOLS_VIEWPORT_WIDTH_THRESHOLD_PX ||
-      heightDiff > DEVTOOLS_VIEWPORT_HEIGHT_THRESHOLD_PX)
-  ) {
-    return "devtools_viewport";
-  }
-
-  return null;
+  return isDevToolsViewport({
+    outerWidth: window.outerWidth,
+    outerHeight: window.outerHeight,
+    innerWidth: window.innerWidth,
+    innerHeight: window.innerHeight,
+  })
+    ? "devtools_viewport"
+    : null;
 }
 
 function getDevToolsDebuggerReason(): SecurityViolationReason | null {
