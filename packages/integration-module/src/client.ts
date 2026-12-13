@@ -5,11 +5,11 @@ import {
   INTEGRATION_MODULE_INTEGRATION_VERSION,
   isIntegrationModuleId,
   type IntegrationModuleActivityContextV1,
+  type IntegrationModuleAttemptPayloadV1,
   type IntegrationModuleAttemptResultV1,
   type IntegrationModuleCatalogEntryV1,
   type IntegrationModuleClient,
   type IntegrationModuleClientOptions,
-  type IntegrationModuleQuizAnswerV1,
 } from './contracts';
 
 function trustedEndpoint(
@@ -101,7 +101,7 @@ export function createLegacyAssessmentClient({
     submitAttempt: (
       externalActivityId,
       userAssertion,
-      answers,
+      payload: IntegrationModuleAttemptPayloadV1,
       idempotencyKey,
     ) =>
       request<IntegrationModuleAttemptResultV1>(
@@ -113,7 +113,7 @@ export function createLegacyAssessmentClient({
             'Content-Type': 'application/json',
             [INTEGRATION_MODULE_IDEMPOTENCY_HEADER]: idempotencyKey,
           },
-          body: JSON.stringify({ answers }),
+          body: JSON.stringify(payload),
         },
       ),
   };

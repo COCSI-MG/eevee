@@ -79,6 +79,32 @@ strip private answers and staff evidence.
 The old assessment-only client is isolated under the `./legacy-assessment`
 subpath as `createLegacyAssessmentClient`; new integrations use the root client.
 
+### Submitting a legacy-assessment attempt
+
+`submitAttempt` takes a `kind`-discriminated payload. Use `'quiz'` when EEVEE
+holds the gabarito and grades the submission:
+
+```ts
+await client.submitAttempt(externalActivityId, userAssertion, {
+  kind: 'quiz',
+  answers: [{ questionId: 'q1', choiceId: 'c1' }],
+}, idempotencyKey);
+```
+
+Use `'practice'` when the module already executed and graded the attempt
+itself — e.g. a remote Terraform/Ansible run with no gabarito on the EEVEE
+side to compare against:
+
+```ts
+await client.submitAttempt(externalActivityId, userAssertion, {
+  kind: 'practice',
+  score: 0.8,
+  passes: 4,
+  fails: 1,
+  report: 'terraform apply: 4/5 checks passed',
+}, idempotencyKey);
+```
+
 See [host registration and startup](../../integrations/README.md). Current
 0.2.0 source is local and unpublished under this new name. Published packages
 under the previous name are untouched.
