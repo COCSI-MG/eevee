@@ -13,9 +13,11 @@ import { UserRole } from 'src/user/user-role';
 import { RequestContextService } from 'src/request-context/request-context.service';
 import { JwtPayload } from 'src/auth/jwt.interface';
 import { LearningActivity } from './entities/learning-activity.entity';
+import { LearningPracticeAttempt } from './entities/learning-practice-attempt.entity';
 import { LearningQuizAttempt } from './entities/learning-quiz-attempt.entity';
 import { LearningActivityKind } from './enums/learning-activity-kind.enum';
 import { LearningActivityDto } from './dto/learning-activity.dto';
+import { SubmitPracticeResultDto } from './dto/submit-practice-result.dto';
 import { SubmitQuizDto } from './dto/submit-quiz.dto';
 import {
   canonicalJson,
@@ -236,6 +238,56 @@ export class LearningActivityService {
       attempt: saved.attempt,
       createdAt: saved.createdAt,
       score: null,
+    };
+  }
+  async submitPracticeForActor(
+    id: number,
+    dto: SubmitPracticeResultDto,
+    actor: JwtPayload,
+  ) {
+    return this.db.transaction((manager) =>
+      this.submitPracticeWithManager(id, dto, actor, manager),
+    );
+  }
+  async submitPracticeWithManager(
+    id: number,
+    dto: SubmitPracticeResultDto,
+    actor: JwtPayload,
+    manager: EntityManager,
+  ) {
+    const activity = await this.load(id, manager, true, actor);
+    const userId = actor.userId;
+    if (actor.role !== UserRole.STUDENT)
+      throw new BadRequestException(
+        'Use uma conta de estudante para enviar respostas.',
+      );
+    if (activity.kind !== LearningActivityKind.PRACTICE)
+      throw new BadRequestException('Esta atividade é de questionário.');
+    if (activity.dueDate && activity.dueDate < new Date())
+      throw new ForbiddenException('Prazo encerrado.');
+    const count = await manager.count(LearningPracticeAttempt, {
+      where: { activityId: id, userId },
+    });
+    if (count >= activity.maxAttempts)
+      throw new ForbiddenException('Limite de tentativas atingido.');
+    const saved = await manager.save(
+      LearningPracticeAttempt,
+      manager.create(LearningPracticeAttempt, {
+        activityId: id,
+        userId,
+        attempt: count + 1,
+        score: dto.score,
+        passes: dto.passes,
+        fails: dto.fails,
+        report: dto.report,
+        resources: dto.resources ?? null,
+      }),
+    );
+    return {
+      id: saved.id,
+      attempt: saved.attempt,
+      createdAt: saved.createdAt,
+      score: saved.score,
     };
   }
   async attempts(id: number) {
