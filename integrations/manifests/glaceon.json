@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "glaceon",
+  "label": "GLACEON",
+  "description": "Laboratórios práticos de Terraform e Ansible.",
+  "icon": "network",
+  "taskType": "project",
+  "launch": "activities/{activityId}?classId={classId}"
+}
