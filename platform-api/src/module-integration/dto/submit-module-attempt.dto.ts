@@ -6,7 +6,6 @@ import {
   IsIn,
   IsInt,
   IsNumber,
-  IsObject,
   IsOptional,
   IsString,
   Max,
@@ -50,8 +49,7 @@ export class SubmitModuleAttemptDto {
   @MaxLength(20000)
   report?: string;
 
+  // formato definido pelo módulo; não validado além de opcional.
   @IsOptional()
-  @ValidateIf((dto: SubmitModuleAttemptDto) => dto.kind === 'practice')
-  @IsObject()
-  resources?: Record<string, unknown>;
+  resources?: unknown;
 }

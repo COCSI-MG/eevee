@@ -3,5 +3,5 @@ export class SubmitPracticeResultDto {
   passes!: number;
   fails!: number;
   report!: string;
-  resources?: Record<string, unknown>;
+  resources?: unknown;
 }

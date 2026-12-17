@@ -58,7 +58,7 @@ export class LearningPracticeAttempt {
   report!: string;
 
   @Column({ type: 'jsonb', nullable: true })
-  resources!: Record<string, unknown> | null;
+  resources!: unknown | null;
 
   @CreateDateColumn({ type: 'timestamptz' })
   createdAt!: Date;

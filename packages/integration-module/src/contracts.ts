@@ -41,7 +41,8 @@ export interface IntegrationModulePracticeResultV1 {
   passes: number;
   fails: number;
   report: string;
-  resources?: Record<string, unknown>;
+  // formato definido pelo módulo; host só armazena e repassa.
+  resources?: unknown;
 }
 
 export type IntegrationModuleAttemptPayloadV1 =
