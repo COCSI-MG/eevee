@@ -4,6 +4,6 @@
   "label": "GLACEON",
   "description": "Laboratórios práticos de Terraform e Ansible.",
   "icon": "network",
-  "taskType": "project",
+  "taskType": "exercise",
   "launch": "activities/{activityId}?classId={classId}"
 }
