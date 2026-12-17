@@ -276,7 +276,10 @@ export class ActivityService {
               )
               .replaceAll(
                 '{activityId}',
-                encodeURIComponent(c.activity.reference.activityId),
+                encodeURIComponent(
+                  (c.activity as any).moduleActivityExternalId ??
+                    c.activity.reference.activityId,
+                ),
               )
               .replaceAll('{classId}', encodeURIComponent(c.activity.classId)),
         });
@@ -331,10 +334,24 @@ export class ActivityService {
     if (!actor) throw new ForbiddenException();
     return { actor, classId: String(id), manage, moduleIds: classActivityModules(discipline) };
   }
-  private decorate(activity: ActivitySummaryV1, moduleIds: string[]) {
+  // módulo externo usa externalId, não o id interno da learning_activity.
+  private async moduleActivityExternalId(
+    a: ActivitySummaryV1,
+  ): Promise<string | null> {
+    if (a.reference.providerId !== 'learning') return null;
+    const rows = await this.db.query(
+      'SELECT "externalId" FROM module_activity_binding WHERE "activityId"=$1 LIMIT 1',
+      [positive(a.reference.activityId)],
+    );
+    return rows[0]?.externalId ?? null;
+  }
+  private async decorate(activity: ActivitySummaryV1, moduleIds: string[]) {
     const a = projectActivitySummary(activity);
     a.permittedExperiences = a.permittedExperiences.filter(id => moduleIds.includes(this.experienceModule(id)));
     if (!a.permittedExperiences.length) a.availability.state = 'unavailable';
+    const externalId = await this.moduleActivityExternalId(a);
+    (a as any).moduleActivityExternalId = externalId;
+    const moduleActivityId = externalId ?? a.reference.activityId;
     a.actions = [
       ...this.registry
         .actions(
@@ -355,7 +372,7 @@ export class ActivityService {
       ...(this.request.getUser()?.role !== 'aluno' && a.permittedExperiences.length === 1
         ? [{ id: 'manage', label: 'Editar atividade', href: a.permittedExperiences[0] === 'eevee'
             ? `/admin/assignments/${a.reference.activityId}`
-            : `${platformModuleCookiePath(this.experienceModule(a.permittedExperiences[0]))}activities/${encodeURIComponent(a.reference.activityId)}/edit?classId=${a.classId}`, disabled: false }]
+            : `${platformModuleCookiePath(this.experienceModule(a.permittedExperiences[0]))}activities/${encodeURIComponent(moduleActivityId)}/edit?classId=${a.classId}`, disabled: false }]
         : []),
       ...a.actions,
     ];
@@ -376,7 +393,7 @@ export class ActivityService {
       const scope = await this.scope(cls.id);
       const rows = await this.registry.catalog(scope);
       for (const row of rows) {
-        const entry = this.decorate(row, scope.moduleIds);
+        const entry = await this.decorate(row, scope.moduleIds);
         if (!experience || entry.actions.some((a) => a.id === experience))
           result.push(entry);
       }
@@ -410,7 +427,7 @@ export class ActivityService {
         );
       throw error;
     }
-    context.activity = this.decorate(context.activity, scope.moduleIds);
+    context.activity = await this.decorate(context.activity, scope.moduleIds);
     if (experience) {
       const exp = this.ensureExperience(experience);
       if (
@@ -428,16 +445,27 @@ export class ActivityService {
     experience: string,
   ) {
     const context = await this.context(provider, id, classId, experience);
-    if (
+    const href =
       context.activity.availability.state === 'closed' &&
       this.experienceManifests.some(
         (m) => m.id === experience && m.allowClosedView === true,
       )
-    ) {
-      const exp = this.registry.experience(experience);
-      return safeActivityHref(exp.launch(context), exp.routePrefix);
+        ? safeActivityHref(
+            this.registry.experience(experience).launch(context),
+            this.registry.experience(experience).routePrefix,
+          )
+        : this.registry.launch(experience, context);
+    // único lugar que mint o module-session cookie antes do redirect.
+    const moduleId = this.experienceModule(experience);
+    let moduleSession: ReturnType<ModuleSessionService['issue']> | null = null;
+    if (this.enabled(moduleId)) {
+      try {
+        moduleSession = this.sessions.issue(moduleId, this.request.getUser());
+      } catch {
+        moduleSession = null;
+      }
     }
-    return this.registry.launch(experience, context);
+    return { href, moduleSession };
   }
   async referenceClass(provider: string, id: string) {
     this.reference(provider, id);
