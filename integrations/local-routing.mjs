@@ -14,7 +14,8 @@ export function localModuleRewrites(entries) {
         if (port)
           routes.push({
             source: `${prefix}/${suffix}/:path*`,
-            destination: `http://127.0.0.1:${port}${preservePrefix ? `${prefix}/${suffix}` : ""}/:path*`,
+            // suffix nunca é opcional, só o prefix.
+            destination: `http://127.0.0.1:${port}${preservePrefix ? prefix : ""}/${suffix}/:path*`,
           });
       }
       routes.push({

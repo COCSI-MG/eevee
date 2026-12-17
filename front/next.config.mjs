@@ -37,6 +37,6 @@ const nextConfig = {
       ],
     };
   },
-  experimental: { optimizePackageImports: ["lucide-react"] },
+  experimental: { optimizePackageImports: ["lucide-react"], proxyTimeout: 120_000 },
 };
 export default nextConfig;
