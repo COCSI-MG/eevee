@@ -25,6 +25,15 @@ function environmentSuffix(moduleId: IntegrationModuleId) {
   return moduleId.replace(/[^a-z0-9]/gi, '_').toUpperCase();
 }
 
+// wire id difere do catalog id pro GLACEON.
+const PLATFORM_MODULE_ID_BY_WIRE_ID: Partial<Record<IntegrationModuleId, string>> = {
+  'terraform-ansible-practice': 'glaceon',
+};
+
+function platformModuleIdFor(moduleId: IntegrationModuleId): string {
+  return PLATFORM_MODULE_ID_BY_WIRE_ID[moduleId] ?? moduleId;
+}
+
 function equalOpaqueValues(left: string, right: string) {
   const leftBytes = Buffer.from(left);
   const rightBytes = Buffer.from(right);
@@ -67,7 +76,10 @@ export class ModuleIntegrationAuthService {
     if (!assertion) {
       throw new UnauthorizedException('Asserção de usuário ausente.');
     }
-    const session = this.sessions.verifyAssertion(claimedModule, assertion);
+    const session = this.sessions.verifyAssertion(
+      platformModuleIdFor(claimedModule),
+      assertion,
+    );
     const user = await this.users.findOne(session.userId);
     if (!user) {
       throw new UnauthorizedException('Conta indisponível.');

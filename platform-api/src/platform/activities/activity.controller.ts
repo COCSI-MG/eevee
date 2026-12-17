@@ -16,9 +16,15 @@ import {
   ForbiddenException,
 } from '@nestjs/common';
 import { Response, Request } from 'express';
+import { ConfigService } from '@nestjs/config';
 import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guard';
 import { ActivityService } from './activity.service';
 import { UserService } from 'src/user/user.service';
+import { getAuthCookieOptions } from 'src/auth/auth-cookie.util';
+import {
+  moduleCookieName,
+  platformModuleCookiePath,
+} from '../modules/module-registry';
 
 @Injectable()
 export class ActivityNoStore implements NestInterceptor {
@@ -32,7 +38,10 @@ export class ActivityNoStore implements NestInterceptor {
 @UseGuards(JwtAuthGuard)
 @UseInterceptors(ActivityNoStore)
 export class ActivityController {
-  constructor(private readonly service: ActivityService) {}
+  constructor(
+    private readonly service: ActivityService,
+    private readonly config: ConfigService,
+  ) {}
   @Get('types') activityTypes(@Query('classId') classId?: string) {
     return this.service.activityTypes(classId);
   }
@@ -94,15 +103,23 @@ export class ActivityController {
     @Param('experienceId') experience: string,
     @Res() response: Response,
   ) {
-    response.redirect(
-      303,
-      await this.service.launch(
-        provider,
-        id,
-        await this.service.referenceClass(provider, id),
-        experience,
-      ),
+    const { href, moduleSession } = await this.service.launch(
+      provider,
+      id,
+      await this.service.referenceClass(provider, id),
+      experience,
     );
+    if (moduleSession)
+      response.cookie(
+        moduleCookieName(moduleSession.moduleId),
+        moduleSession.token,
+        {
+          ...getAuthCookieOptions(this.config),
+          maxAge: moduleSession.expiresIn * 1000,
+          path: platformModuleCookiePath(moduleSession.moduleId),
+        },
+      );
+    response.redirect(303, href);
   }
 }
 

@@ -62,3 +62,30 @@ test('client permits an explicitly configured in-cluster endpoint only', () => {
     }),
   );
 });
+
+test('client sends a practice attempt payload for a module-graded activity', async () => {
+  let call;
+  const client = createLegacyAssessmentClient({
+    endpoint: 'https://platform.example.test/api/v1',
+    moduleId: 'terraform-ansible-practice',
+    credential,
+    fetch: async (url, init) => {
+      call = { url: String(url), init };
+      return new Response(JSON.stringify({ id: '1', attempt: 1, createdAt: '', score: 0.8 }), {
+        status: 200,
+      });
+    },
+  });
+  const payload = { kind: 'practice', score: 0.8, passes: 4, fails: 1, report: 'terraform apply: 4/5 checks passed' };
+  await client.submitAttempt(
+    '11111111-1111-1111-1111-111111111111',
+    assertion,
+    payload,
+    'idem-key-0123456789012345',
+  );
+  assert.equal(
+    call.url,
+    'https://platform.example.test/api/v1/module-integration/v1/activities/11111111-1111-1111-1111-111111111111/attempts',
+  );
+  assert.deepEqual(JSON.parse(call.init.body), payload);
+});

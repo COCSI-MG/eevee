@@ -360,6 +360,8 @@ function fixture({
           params[1] === binding.providerId
           ? [{ classId: binding.classId }]
           : [];
+      if (sql.startsWith('SELECT "externalId" FROM module_activity_binding'))
+        return [];
       throw Error('Unexpected synthetic query: ' + sql);
     }),
     transaction: jest.fn(async (run) => run(manager)),
@@ -410,7 +412,7 @@ describe('ActivityService unified synthetic boundary', () => {
     const summary=(await f.service.catalog('101')).find(a=>a.reference.activityId==='23')!;
     expect(summary.availability.state).toBe('closed');
     expect(summary.actions.find(a=>a.id==='learning-exercises')?.disabled).toBe(false);
-    expect(await f.service.launch('learning','23','101','learning-exercises')).toBe('/modules/learning-exercises/activity/23?classId=101');
+    expect((await f.service.launch('learning','23','101','learning-exercises')).href).toBe('/modules/learning-exercises/activity/23?classId=101');
     const manifests=JSON.parse(f.configValues.ACTIVITY_EXPERIENCES_JSON);manifests[0].allowClosedView=false;
     f.service.experienceManifests[0].allowClosedView=false;
     await expect(f.service.launch('learning','23','101','learning-exercises')).rejects.toThrow();
@@ -553,7 +555,7 @@ describe('ActivityService unified synthetic boundary', () => {
     expect(value.activity.permittedExperiences).toEqual(['ninetails']);
     expect(value.activity.actions.map(a=>a.id)).toEqual(['ninetails']);
     await expect(f.service.context('assignments','11','101','eevee')).rejects.toBeInstanceOf(NotFoundException);
-    expect(await f.service.launch('assignments','11','101','ninetails')).toBe('/ninetails/assignment/11');
+    expect((await f.service.launch('assignments','11','101','ninetails')).href).toBe('/ninetails/assignment/11');
     expect(value.content.data.boilerplate).toBe('console.log(42)');
     expect(JSON.stringify(value)).not.toContain(privateMarker);
   });
@@ -751,12 +753,12 @@ describe('ActivityService unified synthetic boundary', () => {
       data: { experiment: 'Water', steps: [{ title: 'Balance' }] },
     });
     expect(
-      await f.service.launch(
+      (await f.service.launch(
         'chemistry-lab',
         bindingId,
         '101',
         'molecule-viewer',
-      ),
+      )).href,
     ).toBe(`/modules/chemistry-lab/activity/${bindingId}?classId=101`);
     expect(outbound).toHaveBeenCalledWith(
       'https://chemistry.example.test/api/activities/molecule-7/context',
@@ -946,7 +948,7 @@ describe('Reviewed experience-only extraction', () => {
         }),
       ]);
       expect(
-        await f.service.launch('learning', id, '101', 'learning-exercises'),
+        (await f.service.launch('learning', id, '101', 'learning-exercises')).href,
       ).toBe(`/modules/learning-exercises/activity/${id}?classId=101`);
       expect(JSON.stringify(value)).not.toContain(privateMarker);
       await expect(

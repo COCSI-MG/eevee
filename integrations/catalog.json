@@ -32,6 +32,24 @@
       }
     },
     {
+      "manifest": "manifests/glaceon.json",
+      "enabled": true,
+      "backendOrigins": {
+        "release": "http://glaceon-backend-service.{{ .Release.Namespace }}.svc:3020"
+      },
+      "releaseRouting": {
+        "frontendService": "glaceon-frontend-service",
+        "frontendPort": 80,
+        "backendService": "glaceon-backend-service",
+        "backendPort": 3020
+      },
+      "local": {
+        "frontendPort": 3021,
+        "backendPort": 3020,
+        "preservePrefix": false
+      }
+    },
+    {
       "manifest": "manifests/learning-exercises.json",
       "enabled": true,
       "backendOrigins": {

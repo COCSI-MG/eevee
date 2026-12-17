@@ -98,6 +98,10 @@ export function platformModuleCookiePath(moduleId: string): string {
   return definition?.route ?? `/modules/${moduleId}/`;
 }
 
+export function moduleCookieName(moduleId: string): string {
+  return `eevee_module_${moduleId}`;
+}
+
 function enabledIds(rawValue?: string): ReadonlySet<string> {
   return new Set(
     (rawValue ?? '')

@@ -27,7 +27,9 @@ import {
 import { ModuleIntegrationRequest } from './entities/module-integration-request.entity';
 import { ModuleIntegrationPrincipal } from './module-integration-auth.service';
 
-const ATTEMPT_OPERATION = 'quiz-attempt-v1';
+function attemptOperation(kind: 'quiz' | 'practice') {
+  return `${kind}-attempt-v1`;
+}
 
 function digest(value: unknown) {
   return createHash('sha256').update(JSON.stringify(value)).digest('hex');
@@ -41,6 +43,12 @@ function isActivitySupportedByModule(
     return (
       activity.kind === LearningActivityKind.PRACTICE &&
       activity.practice?.lab === PracticeLab.SQL
+    );
+  }
+  if (moduleId === 'terraform-ansible-practice') {
+    return (
+      activity.kind === LearningActivityKind.PRACTICE &&
+      activity.practice?.lab === PracticeLab.TERRAFORM_ANSIBLE
     );
   }
   return (
@@ -162,15 +170,22 @@ export class ModuleIntegrationService {
       binding.activityId,
       principal.user,
     );
-    if (activity.kind !== LearningActivityKind.QUIZ) {
+    if (dto.kind === 'quiz' && activity.kind !== LearningActivityKind.QUIZ) {
+      throw new BadRequestException('Esta atividade não aceita tentativas.');
+    }
+    if (
+      dto.kind === 'practice' &&
+      activity.kind !== LearningActivityKind.PRACTICE
+    ) {
       throw new BadRequestException('Esta atividade não aceita tentativas.');
     }
 
+    const operation = attemptOperation(dto.kind);
     const existing = await this.requests.findOne({
       where: {
         bindingExternalId: binding.externalId,
         userId: principal.user.userId,
-        operation: ATTEMPT_OPERATION,
+        operation,
         idempotencyKey,
       },
     });
@@ -186,7 +201,7 @@ export class ModuleIntegrationService {
       await this.requests.insert({
         bindingExternalId: binding.externalId,
         userId: principal.user.userId,
-        operation: ATTEMPT_OPERATION,
+        operation,
         idempotencyKey,
         result: null,
       });
@@ -195,7 +210,7 @@ export class ModuleIntegrationService {
         where: {
           bindingExternalId: binding.externalId,
           userId: principal.user.userId,
-          operation: ATTEMPT_OPERATION,
+          operation,
           idempotencyKey,
         },
       });
@@ -208,11 +223,24 @@ export class ModuleIntegrationService {
 
     let attemptCommitted = false;
     try {
-      const saved = await this.learningActivities.submitForActor(
-        binding.activityId,
-        { answers: dto.answers },
-        principal.user,
-      );
+      const saved =
+        dto.kind === 'quiz'
+          ? await this.learningActivities.submitForActor(
+              binding.activityId,
+              { answers: dto.answers! },
+              principal.user,
+            )
+          : await this.learningActivities.submitPracticeForActor(
+              binding.activityId,
+              {
+                score: dto.score!,
+                passes: dto.passes!,
+                fails: dto.fails!,
+                report: dto.report!,
+                resources: dto.resources,
+              },
+              principal.user,
+            );
       attemptCommitted = true;
       const result: IntegrationModuleAttemptResultV1 = {
         id: String(saved.id),
@@ -224,17 +252,18 @@ export class ModuleIntegrationService {
         {
           bindingExternalId: binding.externalId,
           userId: principal.user.userId,
-          operation: ATTEMPT_OPERATION,
+          operation,
           idempotencyKey,
         },
         { result } as any,
       );
       return result;
     } catch (error) {
-      // submitForActor owns its transaction. A receipt write can fail after
-      // that transaction committed, and a transport failure can make its
-      // outcome unknown. Retain the claim so retrying cannot grade twice.
-      // Only a known domain rejection before a confirmed commit is retryable.
+      // submitForActor/submitPracticeForActor own their transaction. A
+      // receipt write can fail after that transaction committed, and a
+      // transport failure can make its outcome unknown. Retain the claim so
+      // retrying cannot grade twice. Only a known domain rejection before a
+      // confirmed commit is retryable.
       if (
         !attemptCommitted &&
         error instanceof HttpException &&
@@ -244,7 +273,7 @@ export class ModuleIntegrationService {
         await this.requests.delete({
           bindingExternalId: binding.externalId,
           userId: principal.user.userId,
-          operation: ATTEMPT_OPERATION,
+          operation,
           idempotencyKey,
         });
       }

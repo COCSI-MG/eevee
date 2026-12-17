@@ -8,12 +8,9 @@ import { getAuthCookieOptions } from 'src/auth/auth-cookie.util';
 import {
   visiblePlatformModules,
   platformModuleCookiePath,
+  moduleCookieName,
 } from './module-registry';
 import { ModuleSessionService } from './module-session.service';
-
-function moduleCookieName(moduleId: string) {
-  return `eevee_module_${moduleId}`;
-}
 
 @Controller('platform/modules')
 @UseGuards(JwtAuthGuard)

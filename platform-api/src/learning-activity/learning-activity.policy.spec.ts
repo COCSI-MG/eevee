@@ -2,6 +2,7 @@ import 'reflect-metadata';
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
 import { LearningActivityKind } from './enums/learning-activity-kind.enum';
+import { PracticeLab } from './enums/practice-lab.enum';
 import { LearningActivityDto } from './dto/learning-activity.dto';
 import { QuizQuestionDto } from './dto/quiz-question.dto';
 import { SubmitQuizDto } from './dto/submit-quiz.dto';
@@ -125,5 +126,39 @@ describe('Native quiz policy', () => {
         )
       ).length,
     ).toBeGreaterThan(0);
+  });
+});
+describe('Terraform/Ansible practice policy', () => {
+  const practiceDto = (): LearningActivityDto => ({
+    classId: 1,
+    kind: LearningActivityKind.PRACTICE,
+    title: 'Provisionando uma VPC',
+    description: '',
+    published: true,
+    maxAttempts: 1,
+    feedbackReleased: false,
+    practice: {
+      lab: PracticeLab.TERRAFORM_ANSIBLE,
+      setupSql: '',
+      tasks: [
+        {
+          id: 't1',
+          prompt: 'Crie a VPC descrita no enunciado.',
+          starter: 'resource "aws_vpc" "main" {}\n',
+          variant: 'terraform',
+          validationScript: 'terraform validate',
+        },
+      ],
+    },
+  });
+  it('accepts a task with variant, starter and validation script', () =>
+    expect(() => validateActivity(practiceDto())).not.toThrow());
+  it('rejects a task missing the variant or the validation script', () => {
+    const missingVariant = practiceDto();
+    delete missingVariant.practice!.tasks[0].variant;
+    expect(() => validateActivity(missingVariant)).toThrow();
+    const missingScript = practiceDto();
+    missingScript.practice!.tasks[0].validationScript = '  ';
+    expect(() => validateActivity(missingScript)).toThrow();
   });
 });

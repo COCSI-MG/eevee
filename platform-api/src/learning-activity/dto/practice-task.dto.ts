@@ -36,4 +36,11 @@ export class PracticeTaskDto {
   @IsOptional()
   @IsIn([2, 10, 16])
   inputBase?: number;
+  @IsOptional()
+  @IsIn(['terraform', 'ansible'])
+  variant?: 'terraform' | 'ansible';
+  @IsOptional()
+  @IsString()
+  @MaxLength(20000)
+  validationScript?: string;
 }

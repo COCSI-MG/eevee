@@ -6,6 +6,7 @@ export const INTEGRATION_MODULE_IDEMPOTENCY_HEADER = 'Idempotency-Key';
 export const INTEGRATION_MODULE_IDS = [
   'sql-practice',
   'architecture-forms',
+  'terraform-ansible-practice',
 ] as const;
 
 export type IntegrationModuleId = (typeof INTEGRATION_MODULE_IDS)[number];
@@ -35,6 +36,19 @@ export interface IntegrationModuleQuizAnswerV1 {
   choiceId: string;
 }
 
+export interface IntegrationModulePracticeResultV1 {
+  score: number;
+  passes: number;
+  fails: number;
+  report: string;
+  // formato definido pelo módulo; host só armazena e repassa.
+  resources?: unknown;
+}
+
+export type IntegrationModuleAttemptPayloadV1 =
+  | { kind: 'quiz'; answers: readonly IntegrationModuleQuizAnswerV1[] }
+  | ({ kind: 'practice' } & IntegrationModulePracticeResultV1);
+
 export interface IntegrationModuleAttemptResultV1 {
   id: string;
   attempt: number;
@@ -60,7 +74,7 @@ export interface IntegrationModuleClient {
   submitAttempt(
     externalActivityId: string,
     userAssertion: string,
-    answers: readonly IntegrationModuleQuizAnswerV1[],
+    payload: IntegrationModuleAttemptPayloadV1,
     idempotencyKey: string,
   ): Promise<IntegrationModuleAttemptResultV1>;
 }
