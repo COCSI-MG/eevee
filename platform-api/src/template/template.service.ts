@@ -13,7 +13,7 @@ import { Brackets, In, Repository } from 'typeorm';
 import { TemplateParam } from 'src/template/entities/template-param.entity';
 import { AssignmentTemplate } from 'src/assignment/entities/assignment-template.entity';
 import { TemplateParamType } from 'src/template/enums/template-param-type.enum';
-import { WorkerType } from 'src/worker/enum/worker-type.enum';
+import { WorkerType, canonicalWorkerType } from 'src/worker/enum/worker-type.enum';
 import { ListTemplatesQueryDto } from './dto/list-templates.query.dto';
 import {
   PaginatedResult,
@@ -73,7 +73,8 @@ export class TemplateService {
 
     if (!this.classAccess.isAdmin()) qb.innerJoin('template.class', 'class', 'class.teacherId = :teacherId', { teacherId: user.userId });
 
-    if (workerType) qb.andWhere('template.workerType = :workerType', { workerType });
+    if (workerType === WorkerType.NODE_REACTJS_CYPRESS) qb.andWhere('CAST(template.workerType AS TEXT) IN (:...workerTypes)', {workerTypes:[workerType,'node_react']});
+    else if (workerType) qb.andWhere('template.workerType = :workerType', { workerType });
 
     if (classId != null) {
       await this.classAccess.assertTeacherAssignment(classId);
@@ -81,7 +82,7 @@ export class TemplateService {
     }
 
     const templates = await qb.getMany();
-    return templates;
+    return templates.map(template=>({...template,workerType:canonicalWorkerType(template.workerType)}));
   }
 
   async findAllPaginated(
@@ -105,7 +106,9 @@ export class TemplateService {
       qb.innerJoin('template.class', 'class', 'class.teacherId = :teacherId', { teacherId: user.userId });
     }
 
-    if (query.workerType) {
+    if (query.workerType === WorkerType.NODE_REACTJS_CYPRESS) {
+      qb.andWhere('CAST(template.workerType AS TEXT) IN (:...workerTypes)', {workerTypes:[query.workerType,'node_react']});
+    } else if (query.workerType) {
       qb.andWhere('template.workerType = :workerType', {
         workerType: query.workerType,
       });
@@ -134,7 +137,7 @@ export class TemplateService {
 
     const [data, total] = await qb.clone().skip(skip).take(pageSize).getManyAndCount();
 
-    return { data, meta: buildPaginationMeta(total, page, pageSize) };
+    return { data:data.map(template=>({...template,workerType:canonicalWorkerType(template.workerType)})), meta: buildPaginationMeta(total, page, pageSize) };
   }
 
   async findOne(id: number) {
@@ -148,7 +151,7 @@ export class TemplateService {
       throw new NotFoundException('Template não encontrado');
     }
 
-    return template;
+    return {...template,workerType:canonicalWorkerType(template.workerType)};
   }
 
   async update(id: number, updateTemplateDto: UpdateTemplateDto) {

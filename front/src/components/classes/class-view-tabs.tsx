@@ -5,7 +5,6 @@ import { BookOpen, GraduationCap } from "lucide-react";
 import ClassesAssignments from "@/components/assignment/classes-assignments";
 import ClassesExams from "@/components/exam/classes-exams";
 import { Button } from "@/components/ui/button";
-import { LearningActivityList } from "@/components/learning/activity-list";
 
 export enum ClassView {
   ASSIGNMENTS = "assignments",
@@ -14,13 +13,8 @@ export enum ClassView {
 }
 
 const VIEWS: { key: ClassView; label: string; icon: typeof BookOpen }[] = [
-  { key: ClassView.ASSIGNMENTS, label: "Tarefas", icon: BookOpen },
+  { key: ClassView.ASSIGNMENTS, label: "Atividades", icon: BookOpen },
   { key: ClassView.EXAMS, label: "Provas", icon: GraduationCap },
-  {
-    key: ClassView.LEARNING,
-    label: "Práticas e questionários",
-    icon: BookOpen,
-  },
 ];
 
 export default function ClassViewTabs() {
@@ -30,7 +24,7 @@ export default function ClassViewTabs() {
 
   const raw = searchParams.get("view");
   const current: ClassView =
-    raw === ClassView.EXAMS || raw === ClassView.LEARNING
+    raw === ClassView.EXAMS
       ? raw
       : ClassView.ASSIGNMENTS;
 
@@ -55,9 +49,7 @@ export default function ClassViewTabs() {
         ))}
       </div>
 
-      {current === ClassView.LEARNING ? (
-        <LearningActivityList classId={Number(id)} />
-      ) : current === ClassView.ASSIGNMENTS ? (
+      {current === ClassView.ASSIGNMENTS ? (
         <ClassesAssignments />
       ) : (
         <ClassesExams />

@@ -31,6 +31,7 @@ import { Response, Request } from 'express';
 import { ConfigService } from '@nestjs/config';
 import {
   clearAuthCookie,
+  clearModuleSessionCookie,
   clearRefreshCookie,
   getRefreshTokenFromCookieHeader,
   setAuthCookie,
@@ -42,6 +43,7 @@ import { SessionStatus } from './enums/session-status.enum';
 import { RequestContextService } from 'src/request-context/request-context.service';
 import { AuthSessionResponseDto } from './dto/response/auth-session-response.dto';
 import { SkipThrottle, Throttle } from '@nestjs/throttler';
+import { platformModuleDefinitions } from 'src/platform/modules/module-registry';
 
 @Controller('auth')
 export class AuthController {
@@ -175,5 +177,12 @@ export class AuthController {
 
     clearAuthCookie(response, this.configService);
     clearRefreshCookie(response, this.configService);
+    // Clear known reviewed module sessions even if the module has since been
+    // disabled; their path and audience prevent cross-module reuse.
+    for (const module of platformModuleDefinitions(
+      this.configService.get<string>('PLATFORM_MODULE_DEFINITIONS_JSON'),
+    )) {
+      clearModuleSessionCookie(response, this.configService, module.id);
+    }
   }
 }

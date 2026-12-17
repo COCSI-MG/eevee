@@ -56,6 +56,10 @@ export default function Page() {
     refetch: refetchAssignment,
   } = useFetchAssignment(assignmentId);
 
+  useEffect(() => {
+    if (assignmentData?.activityModuleId && assignmentData.activityModuleId !== 'eevee')
+      window.location.replace(`/api/v1/platform/activities/assignments/${assignmentId}/launch/${encodeURIComponent(assignmentData.activityModuleId)}`);
+  }, [assignmentData, assignmentId]);
   const isAssignmentNotFound = isAssignmentError && isAxiosError(assignmentError) && (assignmentError.response?.status ?? assignmentError.status) === 404;
   const isSuspendedResponse = isAssignmentError && isAxiosError(assignmentError) && (assignmentError.response?.status ?? assignmentError.status) === 423;
 
@@ -149,6 +153,8 @@ export default function Page() {
   };
 
   // Loading state
+  if (assignmentData?.class && !(assignmentData.class.activityModules ?? ["eevee"]).includes(assignmentData.activityModuleId ?? "eevee")) return <p>O módulo desta atividade está desabilitado nesta disciplina. Consulte o professor.</p>;
+  if (assignmentData?.activityModuleId && assignmentData.activityModuleId !== 'eevee') return <p>Abrindo o módulo desta atividade…</p>;
   if (isLoadingAssignment && !assignmentData) {
     return <WorkspaceLoading />;
   }

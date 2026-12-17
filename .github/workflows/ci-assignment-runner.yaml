@@ -8,6 +8,9 @@ on:
     paths:
       - "assignment-runner/**"
       - "packages/execution-contracts/**"
+      - "packages/platform-runtime/**"
+      - "packages/file-storage/**"
+      - "packages/tsconfig.base.json"
       - ".github/workflows/ci-assignment-runner.yaml"
 
 jobs:
@@ -25,6 +28,12 @@ jobs:
           cache: "npm"
           cache-dependency-path: assignment-runner/package-lock.json
       - run: npm ci
+      - name: Build shared libraries
+        run: |
+          for package in platform-runtime file-storage; do
+            npm --prefix "../packages/$package" ci
+            npm --prefix "../packages/$package" run build
+          done
       - name: Build execution contracts
         run: ./node_modules/.bin/tsc -p ../packages/execution-contracts/tsconfig.json
       - name: Tests

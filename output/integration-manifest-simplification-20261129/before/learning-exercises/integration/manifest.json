@@ -1,0 +1,30 @@
+{
+  "$schema": "../node_modules/@cocsi-mg/eevee-learning-module-contracts/integration-manifest.schema.json",
+  "schemaVersion": 1,
+  "contract": {"package": "@cocsi-mg/eevee-learning-module-contracts", "version": "0.2.0", "activityApiVersion": 1},
+  "packageDefinitions": {"app": "../package.json"},
+  "routing": {"frontendPort": 3202, "backendPort": 3202, "preservePrefix": true},
+  "moduleDefinition": {
+    "id": "learning-exercises",
+    "label": "Exercícios",
+    "icon": "book-open",
+    "description": "SQL, sistemas numéricos, unidades e questionários.",
+    "route": "/modules/learning-exercises/",
+    "healthPath": "/modules/learning-exercises/api/healthz",
+    "status": "active",
+    "allowedRoles": ["admin", "professor", "aluno"]
+  },
+  "experience": {
+    "id": "learning-exercises",
+    "moduleId": "learning-exercises",
+    "label": "Abrir exercício",
+    "credentialEnv": "LEARNING_MODULE_LEARNING_EXERCISES_SERVICE_CREDENTIAL",
+    "providerIds": ["learning"],
+    "authoringProviderIds": ["learning"],
+    "defaultForProviders": ["learning"],
+    "allowClosedView": true,
+    "routePrefix": "/modules/learning-exercises/",
+    "routeTemplate": "/modules/learning-exercises/activity/{activityId}?classId={classId}",
+    "capabilitiesAny": [["native.practice/v1"], ["native.quiz/v1"]]
+  }
+}

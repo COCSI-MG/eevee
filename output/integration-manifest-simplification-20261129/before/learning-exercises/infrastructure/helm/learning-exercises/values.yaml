@@ -1,0 +1,14 @@
+image:
+  repository: learning-exercises
+  tag: single-release-candidate-20261122
+  pullPolicy: IfNotPresent
+replicas: 1
+imagePullSecrets: []
+publicOrigin: ""
+hostApiUrl: 'http://platform-api-service.{{ .Release.Namespace }}.svc:3000/v1/activity-integration/v1'
+credentialSecret:
+  name: eevee-learning-module-credentials
+  key: learning-exercises
+resources:
+  requests: {cpu: 100m, memory: 128Mi}
+  limits: {cpu: "1", memory: 512Mi}

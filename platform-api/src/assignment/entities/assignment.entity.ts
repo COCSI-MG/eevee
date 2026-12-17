@@ -98,6 +98,12 @@ export class Assignment {
   @Column()
   maxAttempts: number;
 
+  @Column({ type: 'jsonb', default: () => `'["eevee"]'::jsonb` })
+  allowedExperiences: string[];
+
+  @Column({ default: 'eevee' })
+  activityModuleId: string;
+
   @Column({ type: 'enum', enum: AssignmentExecutionMode, default: AssignmentExecutionMode.GRADED })
   executionMode: AssignmentExecutionMode;
 

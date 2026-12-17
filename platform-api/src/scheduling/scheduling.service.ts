@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   ForbiddenException,
   Injectable,
   Logger,
@@ -41,6 +42,7 @@ import {
 import { AssignmentAlertService } from 'src/assignment-alert/assignment-alert.service';
 import { ClassAccessService } from 'src/auth/class-access.service';
 import { UserRole } from 'src/user/user-role';
+import { assertClassActivityModule } from 'src/platform/modules/class-activity-modules';
 import { JwtPayload } from 'src/auth/jwt.interface';
 import {
   readAttemptSource,
@@ -101,6 +103,7 @@ export class SchedulingService {
     );
 
     if (!assignment) throw new BadRequestException('Assignment not found');
+    assertClassActivityModule(assignment.class, assignment.activityModuleId ?? 'eevee');
     await this.resolveSourceSnapshot(createSchedulingDto, kind);
     this.logger.debug({
       message: 'Assignment found',
@@ -156,6 +159,7 @@ export class SchedulingService {
       false,
     );
     if (!assignment) throw new BadRequestException('Assignment not found');
+    assertClassActivityModule(assignment.class, assignment.activityModuleId ?? 'eevee');
 
     await this.assignmentService.assertSubmissionOpen(assignment.id);
 
@@ -236,6 +240,7 @@ export class SchedulingService {
     if (!assignment) {
       throw new BadRequestException('Assignment not found');
     }
+    assertClassActivityModule(assignment.class, assignment.activityModuleId ?? 'eevee');
 
     const user = this.requestContextService.getUser();
     await this.resolveSourceSnapshot(createSchedulingDto, 'preview');
@@ -256,6 +261,9 @@ export class SchedulingService {
       });
 
     if (existingPreviewRun) {
+      if (createSchedulingDto.requireFreshPreview) {
+        throw new ConflictException('A preview is already active. Wait for it to finish before testing a new source snapshot.');
+      }
       return existingPreviewRun;
     }
 
@@ -268,9 +276,11 @@ export class SchedulingService {
 
     const jobName = `preview-run-${previewRun.id}-worker`;
     try {
+      const baseWorkerData = { ...createSchedulingDto };
+      delete baseWorkerData.requireFreshPreview;
       const workerData = await this.schedulingWorkerPreparationService.prepare({
         assignment,
-        baseWorkerData: { ...createSchedulingDto },
+        baseWorkerData,
       });
       const message: ExecutionCommand = {
         target: { kind: 'preview', id: previewRun.id, userId: user.userId },

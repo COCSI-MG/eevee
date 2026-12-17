@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import { NestFactory } from '@nestjs/core';
 import { CodeEvaluatorEngineAppModule } from './orchestrator-app.module';
 

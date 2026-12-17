@@ -22,6 +22,7 @@ import { ClassInvitation } from './entities/class-invitation.entity';
 import { CreateClassInvitationDto } from './dto/request/create-class-invitation.dto';
 import { randomBytes } from 'node:crypto';
 import { createHash } from 'node:crypto';
+import { platformModuleDefinitions } from 'src/platform/modules/module-registry';
 
 @Injectable()
 @UseGuards(JwtAuthGuard)
@@ -116,6 +117,10 @@ export class ClassService {
 
   async createOrReplace(createClassDto: CreateOrReplaceClassDto) {
     const currentUser = this.requestContextService.getUser();
+    if (createClassDto.activityModules) {
+      const known = new Set(['eevee', ...platformModuleDefinitions(process.env.PLATFORM_MODULE_DEFINITIONS_JSON).filter(m => m.status === 'active').map(m => m.id)]);
+      if (createClassDto.activityModules.some(id => !known.has(id))) throw new BadRequestException('Módulo de atividade desconhecido.');
+    }
 
     if (createClassDto.students) await this.assertStudents(createClassDto.students);
 
@@ -136,6 +141,7 @@ export class ClassService {
       await this.classRepository.update(createClassDto.id, {
         name: createClassDto.name,
         description: createClassDto.description,
+        ...(createClassDto.activityModules !== undefined ? { activityModules: createClassDto.activityModules } : {}),
         ...(createClassDto.teacherId !== undefined ? { teacherId: createClassDto.teacherId } : {}),
       });
 
@@ -148,6 +154,7 @@ export class ClassService {
         ...{
           name: createClassDto.name,
           description: createClassDto.description,
+          activityModules: createClassDto.activityModules ?? existingClass.activityModules ?? ['eevee'],
           teacherId: createClassDto.teacherId !== undefined ? createClassDto.teacherId : existingClass.teacherId,
         },
       };
@@ -157,6 +164,7 @@ export class ClassService {
       const newClass = this.classRepository.create({
         name: createClassDto.name,
         description: createClassDto.description,
+        activityModules: createClassDto.activityModules ?? ['eevee'],
         teacherId: currentUser.role === UserRole.TEACHER
           ? currentUser.userId
           : (createClassDto.teacherId ?? null),

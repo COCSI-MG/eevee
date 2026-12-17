@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "id": "learning-exercises",
+  "label": "Exercícios",
+  "description": "SQL, sistemas numéricos, unidades e questionários.",
+  "icon": "book-open",
+  "taskType": "exercise",
+  "launch": "activity/{activityId}?classId={classId}",
+  "health": "api/healthz"
+}

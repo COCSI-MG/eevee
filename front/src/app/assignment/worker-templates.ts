@@ -5,6 +5,8 @@ import {
   WorkerDefaultTemplateMap,
 } from "@/app/admin/assignments/constants";
 import { getWorkerLanguageConfig } from "@/lib/monaco/worker-editor-config";
+import { decodeStarterFiles } from "@cocsi-mg/eevee-learning-workspace";
+import { treeFromStorageFiles } from "./[id]/workspace/_utils/workspace-tree.utils";
 
 /**
  * Creates a default file node structure based on worker type
@@ -13,8 +15,22 @@ import { getWorkerLanguageConfig } from "@/lib/monaco/worker-editor-config";
  */
 export function createDefaultFileNode(
   workerType: WorkerType,
-  boilerplate?: string
+  boilerplate?: string,
 ): FileNode {
+  if (boilerplate) {
+    const language = getWorkerLanguageConfig(workerType);
+    const defaultPath = `src/${language.defaultFileName}${language.fileExtension}`;
+    const files = decodeStarterFiles(boilerplate, defaultPath);
+    if (!(
+      Object.keys(files).length === 1 && files[defaultPath] === boilerplate
+    )) {
+      return treeFromStorageFiles(
+        workerType === WorkerType.NODE_REACTJS_CYPRESS
+          ? { ...DEFAULT_REACTJS_CYPRESS_WORKSPACE_FILES, ...files }
+          : files,
+      );
+    }
+  }
   const createFileNode = (path: string, content: string): FileNode => ({
     id: path.split("/").pop() || path,
     isFile: true,
@@ -44,7 +60,8 @@ export function createDefaultFileNode(
     return createSrcRootNode(children);
   }
 
-  const { defaultFileName, fileExtension } = getWorkerLanguageConfig(workerType);
+  const { defaultFileName, fileExtension } =
+    getWorkerLanguageConfig(workerType);
   const fileName = `${defaultFileName}${fileExtension}`;
   const content = boilerplate ?? WorkerDefaultTemplateMap[workerType];
 
@@ -55,5 +72,5 @@ export function createDefaultFileNode(
  * Default file node for NODE_DEFAULT worker type (backward compatibility)
  */
 export const DEFAULT_FILE_NODE: FileNode = createDefaultFileNode(
-  WorkerType.NODE_DEFAULT
+  WorkerType.NODE_DEFAULT,
 );

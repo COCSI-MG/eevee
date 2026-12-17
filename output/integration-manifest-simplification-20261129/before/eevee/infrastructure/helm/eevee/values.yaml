@@ -1,0 +1,392 @@
+# -----------------------------------------------------------------------------
+# Default values for the EEVEE umbrella chart.
+# Override these via `-f values.local.yaml` or `--set`.
+# -----------------------------------------------------------------------------
+
+# Namespace handled by the release (`helm install -n <ns>`). Nothing to set here.
+
+# Pin every pod (including spawned worker Jobs) to a single node by default.
+# Leave the map empty ({}) to schedule freely across the cluster.
+nodeSelector: {}
+
+# Image registry pull secret (e.g. for GHCR). The secret MUST be created out-of-band
+# (see README) — Helm only references it by name and never manages its lifecycle.
+imagePullSecret:
+  name: ghcr-auth
+  create: false
+  dockerconfigjson: ""
+
+# Common registry / org prefix for all in-house images. Overridable per-component.
+image:
+  registry: ghcr.io
+  org: cocsi-mg
+  tag: latest
+  pullPolicy: Always
+
+# -----------------------------------------------------------------------------
+# Shared configuration (non-sensitive). Becomes the `eevee-config` ConfigMap.
+# -----------------------------------------------------------------------------
+config:
+  DB_HOST: postgres-service
+  DB_PORT: "5432"
+  DB_USERNAME: postgres
+  DB_DATABASE: eevee_db
+  REDIS_HOST: redis-service
+  REDIS_PORT: "6379"
+  REDIS_DB: "0"
+  CORS_ALLOWED_ORIGINS: ""
+  GMAIL_USER: "eevee.cefet@gmail.com"
+  AUTH_COOKIE_DOMAIN: ""
+  FRONT_URL: "https://eevee.testbeds.rnp.br"
+  FRONT_ROUTE_RESET_PASSWORD: "/reset-password"
+  AUTH_SESSION_TTL_SECONDS: "900"
+  AUTH_REFRESH_TTL_SECONDS: "1209600"
+  AUTH_ROTATION_GRACE_SECONDS: "15"
+  AUTH_SESSION_HISTORY_DAYS: "7"
+  AUTH_SESSION_CLEANUP_CRON: "0 3 * * *"
+  # Comma-separated reviewed module IDs. A module remains invisible and cannot
+  # receive a session until it appears here and its gateway route is enabled.
+  PLATFORM_MODULES_ENABLED: ""
+  PLATFORM_MODULE_SESSION_ISSUER: "eevee-platform"
+  PLATFORM_MODULE_SESSION_TTL_SECONDS: "600"
+# -----------------------------------------------------------------------------
+# Sensitive values. The Secret is expected to already exist in the namespace —
+# Helm only references it by name (see README for creation steps). Set
+# `create: true` only for local/dev environments.
+# -----------------------------------------------------------------------------
+secrets:
+  create: false
+  name: eevee-secrets
+  # Only consumed when create=true. Keep blank/placeholders in committed values.
+  data:
+    DB_PASSWORD: ""
+    JWT_SECRET: ""
+    GROQ_API_KEY: ""
+    GMAIL_APP_PASSWORD: ""
+
+# -----------------------------------------------------------------------------
+# Postgres
+# -----------------------------------------------------------------------------
+postgres:
+  enabled: true
+  image: postgres:16-alpine
+  pvcName: postgres-pvc
+  keepPVCOnUninstall: true
+  storage: 20Gi
+  storageClass: "" # leave blank to use the cluster default
+  resources:
+    requests:
+      memory: 256Mi
+    limits:
+      memory: 1Gi
+
+# -----------------------------------------------------------------------------
+# Redis
+# -----------------------------------------------------------------------------
+redis:
+  enabled: true
+  image: redis:7-alpine
+  resources:
+    requests:
+      memory: 64Mi
+    limits:
+      memory: 256Mi
+
+# -----------------------------------------------------------------------------
+# Platform API (NestJS)
+# -----------------------------------------------------------------------------
+platformApi:
+  enabled: true
+  image:
+    repository: ghcr.io/cocsi-mg/eevee-platform-api
+    tag: latest
+    pullPolicy: Always
+  env: "production"
+  replicas: 1
+  containerPort: 3000
+  # Keep heap ~75% of the memory limit to leave room for native/off-heap memory.
+  nodeOptions: "--max-old-space-size=768"
+  metrics:
+    enabled: false
+    port: 9091
+    secretName: eevee-metrics
+    secretKey: token
+  resources:
+    requests:
+      memory: 256Mi
+    limits:
+      memory: 1Gi
+
+# Student source storage has its own image and requires a signing key.
+sourceStorage:
+  image:
+    repository: ghcr.io/cocsi-mg/eevee-file-storage-api
+    tag: latest
+    pullPolicy: Always
+  pvcName: eevee-student-source
+  existingClaim: ""
+  keepPVCOnUninstall: true
+  storage: 20Gi
+  storageClass: null # null = cluster default; "" = no storage class
+  accessMode: ReadWriteOnce
+  secretName: eevee-source-storage
+  secretKey: EEVEE_STORAGE_SIGNING_SECRET
+  limits:
+    maxFileBytes: 4194304
+    maxProjectBytes: 8388608
+  httpLimits:
+    workspaceBodyBytes: 65536
+    snapshotBodyBytes: 1024
+  resources:
+    requests:
+      memory: 64Mi
+    limits:
+      memory: 256Mi
+
+# -----------------------------------------------------------------------------
+# Assignment Runner (BullMQ consumer)
+# -----------------------------------------------------------------------------
+assignmentRunner:
+  enabled: true
+  image:
+    repository: ghcr.io/cocsi-mg/eevee-assignment-runner
+    tag: latest
+    pullPolicy: Always
+  env: "production"
+  jobImagePullPolicy: Always
+  replicas: 1
+  nodeEligibility:
+    enabled: false
+    reportConfigMap: eevee-node-report
+    maxAgeSeconds: 180
+  resources:
+    requests:
+      memory: 128Mi
+    limits:
+      memory: 384Mi
+  rbac:
+    # Creating Role/RoleBinding requires cluster-level RBAC permissions which
+    # ns-admin lacks. Reuse the pre-existing `ns-admin` SA via
+    # `serviceAccount.name` below instead.
+    create: false
+
+# ServiceAccount used only by assignment-runner. Platform API workloads use the
+# namespace's default SA and do not receive Jobs/Pods permissions.
+serviceAccount:
+  name: ns-admin
+
+# Cluster-local diagnostics; enable after reviewing RBAC/storage/candidate nodes.
+# One sample per minute is a history, not continuous profiling or an SLA.
+diagnostics:
+  enabled: false
+  schedule: "* * * * *"
+  image: node:22-alpine
+  serviceAccountName: eevee-observer
+  rbac:
+    create: true
+    # Namespace admins cannot grant node/metrics-node reads. Admin provisioning required.
+    createClusterRole: false
+  candidateNodes: []
+  # Explicit control-plane HTTPS origins, using the cluster CA and valid SANs.
+  # Empty uses the same in-cluster endpoint as the runner, without backend attribution.
+  endpoints: []
+  reportConfigMap: eevee-node-report
+  ttlSeconds: 180
+  successesRequired: 3
+  maxNodeMemoryFraction: 0.90
+  maxReports: 1440
+  persistence:
+    existingClaim: ""
+    size: 1Gi
+    storageClass: ""
+  canary:
+    enabled: true
+    image: busybox:1.37
+  resources:
+    requests: { cpu: 25m, memory: 64Mi }
+    limits: { cpu: 250m, memory: 192Mi }
+
+# -----------------------------------------------------------------------------
+# Worker job images used by the assignment-runner at runtime to spawn
+# Kubernetes Jobs). These values are consumed only by assignment-runner.
+# -----------------------------------------------------------------------------
+workerImages:
+  bootstrap: ghcr.io/cocsi-mg/eevee-worker-bootstrap:latest
+  nodeDefault: ghcr.io/cocsi-mg/worker-node-default-img:latest
+  javascriptDefault: ghcr.io/cocsi-mg/worker-node-javascript-default-img:latest
+  nodeTeraorm: ghcr.io/cocsi-mg/worker-node-teraorm-img:latest
+  nodeNestjs: ghcr.io/cocsi-mg/worker-nestjs-default-img:latest
+  nodeGrpcjs: ghcr.io/cocsi-mg/worker-node-grpcjs-img:latest
+  nodeNextjsCypress: ghcr.io/cocsi-mg/worker-node-nextjs-cypress-img:latest
+  nodeReactjsCypress: ghcr.io/cocsi-mg/worker-react-cypress-img:latest
+  pythonDefault: ghcr.io/cocsi-mg/worker-python-default-img:latest
+  nodeDefaultPostgresql: ghcr.io/cocsi-mg/worker-node-default-postgresql-img:latest
+  nodeNestjsPostgresql: ghcr.io/cocsi-mg/worker-nestjs-postgresql-img:latest
+
+# -----------------------------------------------------------------------------
+# Frontend (Next.js)
+# -----------------------------------------------------------------------------
+front:
+  enabled: true
+  image:
+    repository: ghcr.io/cocsi-mg/eevee-front
+    tag: latest
+    pullPolicy: Always
+  replicas: 1
+  containerPort: 3000
+  # Frontend is internal; public access is handled by entrypointGateway.
+  serviceType: ClusterIP
+  servicePort: 80
+  nodePort: null
+  # Browser calls same-origin API path, then Next.js rewrites to platform API.
+  apiUrl: "/api/v1"
+  # Internal service DNS used by Next.js rewrite target.
+  platformApiInternalUrl: "http://platform-api-service:3000"
+  appEnv: "production"
+  resources:
+    requests:
+      memory: 128Mi
+    limits:
+      memory: 384Mi
+
+# -----------------------------------------------------------------------------
+# Reviewed micro front-end routes. Each module is deployed by its own chart;
+# this umbrella chart is deliberately the single public route concentrator.
+# The shared module-session secret is provisioned out-of-band and mounted only
+# when a module is enabled.
+# -----------------------------------------------------------------------------
+platformModules:
+  ninetails:
+    id: ninetails
+    enabled: false
+    integrationEnabled: false
+    preservePrefix: true
+    routePrefix: /ninetails
+    # Default Ninetails release/name in its dedicated namespace. Override both
+    # service names when its release name, fullnameOverride or namespace differs.
+    frontendService: ninetails-ninetails-app.ninetails.svc
+    frontendPort: 3100
+    backendService: ninetails-ninetails-app.ninetails.svc
+    backendPort: 3100
+    websocketPort: null
+    sessionSecret:
+      name: eevee-platform-module-sessions
+      key: ninetails
+  espeon:
+    id: espeon
+    integrationEnabled: false
+    enabled: false
+    routePrefix: /modules/espeon
+    frontendService: espeon-frontend-service
+    frontendPort: 80
+    backendService: espeon-backend-service
+    backendPort: 3000
+    websocketPort: 3001
+    sessionSecret:
+      name: eevee-platform-module-sessions
+      key: espeon
+    integrationCredential:
+      name: eevee-learning-module-credentials
+      key: espeon
+  sqlPractice:
+    id: sql-practice
+    integrationEnabled: true
+    enabled: false
+    routePrefix: /modules/sql-practice
+    frontendService: sql-practice-frontend-service
+    frontendPort: 80
+    backendService: sql-practice-backend-service
+    backendPort: 3000
+    websocketPort: null
+    sessionSecret:
+      name: eevee-platform-module-sessions
+      key: sql-practice
+    integrationCredential:
+      name: eevee-learning-module-credentials
+      key: sql-practice
+  architectureForms:
+    id: architecture-forms
+    integrationEnabled: true
+    enabled: false
+    routePrefix: /modules/architecture-forms
+    frontendService: architecture-forms-frontend-service
+    frontendPort: 80
+    backendService: architecture-forms-backend-service
+    backendPort: 3000
+    websocketPort: null
+    sessionSecret:
+      name: eevee-platform-module-sessions
+      key: architecture-forms
+    integrationCredential:
+      name: eevee-learning-module-credentials
+      key: architecture-forms
+
+# -----------------------------------------------------------------------------
+# Single external entrypoint (NodePort) that path-routes to frontend and API.
+# -----------------------------------------------------------------------------
+entrypointGateway:
+  enabled: true
+  image: nginx:1.31.7-alpine
+  replicas: 1
+  containerPort: 8080
+  servicePort: 80
+  nodePort: 30001
+  resources:
+    requests:
+      memory: 32Mi
+    limits:
+      memory: 128Mi
+
+# -----------------------------------------------------------------------------
+# Ingress (nginx). Disabled by default because external traffic is handled by
+# `entrypointGateway` (NodePort + path routing). Keep ingress only for scenarios
+# where a dedicated ingress controller is explicitly required.
+# -----------------------------------------------------------------------------
+ingress:
+  enabled: false
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+  hosts:
+    api: api.eeveecodelab.local
+    front: frontend.eeveecodelab.local
+    frontWww: ""
+  tls:
+    enabled: false
+    secretName: eevee-tls-secret
+
+# Optional ingress requires an externally managed controller.
+
+# Optional namespace-scoped cert-manager Issuer (ClusterIssuer requires cluster
+# permissions which are usually not available — keep using Issuer per-namespace).
+certManager:
+  issuer:
+    enabled: false
+    name: letsencrypt-production
+    server: https://acme-v02.api.letsencrypt.org/directory
+    email: change-me@example.com
+    solver: http01 # http01 | cloudflare
+    cloudflare:
+      email: change-me@example.com
+      apiTokenSecretName: cloudflare-api-token-secret
+
+# Namespace-scoped egress controls for worker profiles. This deploys a local
+# HTTP CONNECT proxy and locks selected worker pods to use only that proxy plus
+# kube-dns. The proxy itself allows only *.googleapis.com and oauth endpoints.
+egressProxy:
+  enabled: true
+  image: sameersbn/squid:3.5.27-2
+  port: 3128
+  resources:
+    requests:
+      cpu: 25m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 256Mi
+
+# Reviewed generic activity providers; credentials remain in existing Secrets.
+activityProviders: []
+activityExperiences: []
+moduleDefinitions: []
+moduleHealthUrls: {}

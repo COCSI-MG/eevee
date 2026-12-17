@@ -5,8 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ErrorMessage } from "formik";
 import { FileText } from "lucide-react";
 import { Tooltip } from "@/components/ui/tooltip";
-import { getWorkerLanguageConfig } from "@/lib/monaco/worker-editor-config";
-import { MonacoCodeEditor } from "@/components/editor/monaco-code-editor";
+import { AssignmentStarterFiles } from './assignment-starter-files';
 import { ASSIGNMENT_FORM_TEXT } from "./constants";
 
 export interface AssignmentBoilerplateFormProps {
@@ -18,10 +17,9 @@ export interface AssignmentBoilerplateFormProps {
 export const AssignmentBoilerplateForm: React.FC<
   AssignmentBoilerplateFormProps
 > = ({ values, setFieldValue }) => {
-  const langConfig = getWorkerLanguageConfig(values.workerType);
 
   return (
-    <Card className="bg-card border-border max-h-[600px]">
+    <Card className="bg-card border-border">
       <CardHeader>
         <CardTitle className="text-foreground flex items-center gap-2">
           <FileText className="w-5 h-5" />
@@ -35,10 +33,7 @@ export const AssignmentBoilerplateForm: React.FC<
             WorkerExibitionMap[values.workerType as WorkerType],
           )}
         </span>
-        <MonacoCodeEditor
-          preset="form-field"
-          path={`boilerplate${langConfig.fileExtension}`}
-          height={400}
+        <AssignmentStarterFiles
           workerType={values.workerType}
           value={values.boilerplate ?? ""}
           onChange={(value) => setFieldValue("boilerplate", value)}

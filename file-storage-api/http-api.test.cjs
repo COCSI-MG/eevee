@@ -7,6 +7,7 @@ const { createHmac } = require("node:crypto");
 const { Readable } = require("node:stream");
 const { createServer } = require("./dist/server.js");
 const { issueGrant } = require("./dist/grants.js");
+const { issueFileStorageGrant } = require("@cocsi-mg/eevee-file-storage");
 const { hash } = require("./dist/store.js");
 
 const secret = "local-synthetic-storage-secret-do-not-use-in-production";
@@ -48,7 +49,10 @@ test("authorizes each scope, preserves revision checks and restricts worker bund
       await request(
         `/${scope}/blobs/${id}`,
         {},
-        issueGrant(secret, scope, ["read"], -1),
+        issueFileStorageGrant({
+          secret, scope, permissions: ["read"], ttlSeconds: 1,
+          now: Math.floor(Date.now() / 1000) - 2,
+        }),
       )
     ).status,
     403,

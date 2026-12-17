@@ -43,6 +43,9 @@ describe('AuthController', () => {
   };
 
   beforeEach(async () => {
+    configService.get.mockImplementation((key: string) =>
+      key === 'ENV' ? 'local' : undefined,
+    );
     const module: TestingModule = await Test.createTestingModule({
       controllers: [AuthController],
       providers: [
@@ -202,7 +205,9 @@ describe('AuthController', () => {
     expect(result).toEqual({
       message: 'Um email será enviado para o endereço fornecido',
     });
-    expect(passwordResetService.requestReset).toHaveBeenCalledWith('user@example.com');
+    expect(passwordResetService.requestReset).toHaveBeenCalledWith(
+      'user@example.com',
+    );
   });
 
   it('throws when passwords do not match on reset-password', async () => {
@@ -313,7 +318,7 @@ describe('AuthController', () => {
       ),
     ).toBe(true);
   });
-  it('revokes the session and clears both cookies on logout', async () => {
+  it('revokes the session and clears platform module cookies on logout', async () => {
     requestContextService.getUser.mockReturnValue({
       userId: 12,
       email: 'admin@example.com',
@@ -329,6 +334,14 @@ describe('AuthController', () => {
       'eevee_refresh',
       expect.objectContaining({ path: '/' }),
     );
+    expect(response.clearCookie).toHaveBeenCalledWith(
+      'eevee_module_espeon',
+      expect.objectContaining({ path: '/modules/espeon/' }),
+    );
+    expect(response.clearCookie).toHaveBeenCalledWith(
+      'eevee_module_ninetails',
+      expect.objectContaining({ path: '/ninetails/' }),
+    );
   });
 
   it('still clears the cookies when the token carries no session', async () => {
@@ -338,7 +351,36 @@ describe('AuthController', () => {
     await expect(controller.logout(response)).resolves.toBeUndefined();
 
     expect(authService.endSession).toHaveBeenCalledWith(undefined);
-    expect(response.clearCookie).toHaveBeenCalledTimes(2);
+    expect(response.clearCookie).toHaveBeenCalledTimes(6);
+  });
+
+  it('clears reviewed external experience cookies even after the module is disabled', async () => {
+    configService.get.mockImplementation((key: string) =>
+      key === 'PLATFORM_MODULE_DEFINITIONS_JSON'
+        ? JSON.stringify([
+            {
+              id: 'learning-exercises',
+              label: 'Exercises',
+              description: 'External exercise UI',
+              route: '/modules/learning-exercises/',
+              healthPath: '/modules/learning-exercises/api/healthz',
+              status: 'active',
+              allowedRoles: ['aluno', 'professor', 'admin'],
+            },
+          ])
+        : key === 'ENV'
+          ? 'local'
+          : undefined,
+    );
+    const response = { clearCookie: jest.fn() } as any;
+    await controller.logout(response);
+    expect(response.clearCookie).toHaveBeenCalledWith(
+      'eevee_module_learning-exercises',
+      expect.objectContaining({
+        path: '/modules/learning-exercises/',
+        httpOnly: true,
+      }),
+    );
   });
 
   describe('refresh', () => {
@@ -364,7 +406,9 @@ describe('AuthController', () => {
     });
 
     it('rejects and clears both cookies when the session was denied', async () => {
-      authService.refreshSession.mockResolvedValue({ status: SessionStatus.DENIED });
+      authService.refreshSession.mockResolvedValue({
+        status: SessionStatus.DENIED,
+      });
       const response = buildResponse();
 
       await expect(
@@ -379,7 +423,9 @@ describe('AuthController', () => {
     });
 
     it('answers 409 and keeps the cookies on a race', async () => {
-      authService.refreshSession.mockResolvedValue({ status: SessionStatus.RACED });
+      authService.refreshSession.mockResolvedValue({
+        status: SessionStatus.RACED,
+      });
       const response = buildResponse();
 
       await expect(
@@ -398,7 +444,11 @@ describe('AuthController', () => {
         status: SessionStatus.REFRESHED,
         accessToken: 'novo-access',
         refreshToken: 'novo-refresh',
-        session: { userId: 12, email: 'admin@example.com', role: UserRole.ADMIN }
+        session: {
+          userId: 12,
+          email: 'admin@example.com',
+          role: UserRole.ADMIN,
+        },
       });
       const response = buildResponse();
 
@@ -410,7 +460,7 @@ describe('AuthController', () => {
       ).resolves.toEqual({
         userId: 12,
         email: 'admin@example.com',
-        role: UserRole.ADMIN
+        role: UserRole.ADMIN,
       });
 
       expect(response.cookie).toHaveBeenCalledWith(

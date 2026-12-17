@@ -4,6 +4,10 @@ import { createDefaultFileNode } from "@/app/assignment/worker-templates";
 import { Assignment } from "@/app/interface/platform-api/assignment";
 import { WorkerType } from "@/app/interface/platform-api/worker";
 import { FileNode } from "@/types/shared";
+import { decodeStarterFiles, validateSourceFiles } from "@cocsi-mg/eevee-learning-workspace";
+import { getWorkerLanguageConfig } from "@/lib/monaco/worker-editor-config";
+import { treeFromStorageFiles } from "./workspace-tree.utils";
+import { flattenFileTreeToSchedulingFiles } from "./workspace-scheduling.utils";
 
 import {
   ASSIGNMENT_README_FILE_NAME,
@@ -38,12 +42,15 @@ function insertReadmeFileIfMissing(node: FileNode, content: string): FileNode {
 
   const readmeNode = createReadmeNode(content);
   const children = node.children ? [...node.children] : [];
-  const readmeIndex = children.findIndex(
-    (child) => child.path === ASSIGNMENT_README_PATH,
-  );
-
-  if (readmeIndex >= 0) {
+  if (findNodeByPath(node, ASSIGNMENT_README_PATH)) {
     return node;
+  }
+
+  if (node.path === '') {
+    const index = children.findIndex(child => !child.isFile && child.path === 'src');
+    if (index >= 0) children[index] = { ...children[index], children: [readmeNode, ...(children[index].children ?? [])] };
+    else children.push({id:'src',path:'src',isFile:false,isSelectable:false,children:[readmeNode]});
+    return { ...node, children };
   }
 
   children.unshift(readmeNode);
@@ -75,6 +82,40 @@ export function findFirstFile(node: FileNode): FileNode | null {
 
 export function getAssignmentBoilerplate(assignment: Assignment): string {
   return assignment.boilerplateContent ?? assignment.boilerplate ?? "";
+}
+
+export function getAssignmentFileContent(assignment: Assignment, path: string): string {
+  const language = getWorkerLanguageConfig(assignment.workerType);
+  const files = decodeStarterFiles(getAssignmentBoilerplate(assignment), `src/${language.defaultFileName}${language.fileExtension}`);
+  return files[path] ?? (path.startsWith('src/') ? files[path.slice(4)] : files['src/' + path]) ?? '';
+}
+
+/** Repair only the known initialization artifact, never replace a student's source with today's starter. */
+export function repairWorkspaceStarterFiles(files: Record<string, string>, assignment: Assignment): Record<string, string> {
+  const source = getAssignmentBoilerplate(assignment);
+  const language = getWorkerLanguageConfig(assignment.workerType);
+  const legacyPath = `src/${language.defaultFileName}${language.fileExtension}`;
+  const starter = decodeStarterFiles(source, legacyPath);
+  if (Object.keys(starter).length === 1 && starter[legacyPath] === source) return files;
+  const candidate = files[legacyPath];
+  if (candidate === undefined) return files;
+  let wrapped: Record<string, string>;
+  try { wrapped = validateSourceFiles(JSON.parse(candidate)); } catch { return files; }
+  // Exact content match is deliberate: modified code, JSON and unrelated files are left alone.
+  const names = Object.keys(starter);
+  if (Object.keys(wrapped).length !== names.length || names.some(path => wrapped[path] !== starter[path])) return files;
+  const repaired = { ...files };
+  delete repaired[legacyPath];
+  for (const [path, content] of Object.entries(wrapped)) {
+    if (!Object.hasOwn(repaired, path)) repaired[path] = content;
+  }
+  try { return validateSourceFiles(repaired); } catch { return files; }
+}
+
+export function repairWorkspaceStarterTree(tree: FileNode, assignment: Assignment): FileNode {
+  const files = flattenFileTreeToSchedulingFiles(tree, Object.create(null));
+  const repaired = repairWorkspaceStarterFiles(files, assignment);
+  return repaired === files ? tree : treeFromStorageFiles(repaired);
 }
 
 export function createInitialWorkspaceTree(assignment: Assignment): FileNode {

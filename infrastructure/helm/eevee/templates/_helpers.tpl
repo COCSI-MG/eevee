@@ -77,6 +77,61 @@ server {
     proxy_set_header Connection $connection_upgrade;
   }
 
+  {{- range $name, $module := .Values.platformModules }}
+  {{- if $module.enabled }}
+  # The EEVEE shell owns this public prefix and strips it before forwarding
+  # to the reviewed module's independently deployed services.
+  location = {{ $module.routePrefix }} {
+    return 308 {{ $module.routePrefix }}/;
+  }
+
+  {{- if $module.preservePrefix }}
+  location ^~ {{ $module.routePrefix }}/ {
+    proxy_pass http://{{ $module.backendService }}:{{ $module.backendPort }};
+    proxy_http_version 1.1;
+    proxy_set_header Host $http_host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $remote_addr;
+    proxy_set_header X-Ninetails-Client-Address $remote_addr;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection $connection_upgrade;
+  }
+  {{- else }}
+  location ^~ {{ $module.routePrefix }}/api/ {
+    proxy_pass http://{{ $module.backendService }}:{{ $module.backendPort }}/;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+  }
+
+  {{- if $module.websocketPort }}
+  location ^~ {{ $module.routePrefix }}/ws/ {
+    proxy_pass http://{{ $module.backendService }}:{{ $module.websocketPort }}/;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection $connection_upgrade;
+  }
+  {{- end }}
+
+  location ^~ {{ $module.routePrefix }}/ {
+    proxy_pass http://{{ $module.frontendService }}:{{ $module.frontendPort }}/;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+  }
+  {{- end }}
+  {{- end }}
+  {{- end }}
+
   location / {
     proxy_pass http://eevee-front-service:80;
     proxy_http_version 1.1;
@@ -176,35 +231,34 @@ DB_* values from the ConfigMap but expose them to the app as PG_*.
 Worker image env vars consumed by Assignment Runner. These
 override the local defaults baked into worker.constants.ts.
 */}}
-{{/* Preserve repository and registry port; discard legacy tags and digests. */}}
-{{- define "eevee.latestWorkerImage" -}}
-{{- $repository := regexReplaceAll ":[^/:]+$" (first (splitList "@" .)) "" -}}
-{{- printf "%s:latest" $repository -}}
+{{/* Keep the operator's exact tag/digest so one release can pin its workers. */}}
+{{- define "eevee.workerImage" -}}
+{{- . -}}
 {{- end -}}
 
 {{- define "eevee.workerImageEnv" -}}
 - name: WORKER_BOOTSTRAP_IMAGE
   value: {{ .Values.workerImages.bootstrap | quote }}
 - name: WORKER_IMAGE_NODE_DEFAULT
-  value: {{ include "eevee.latestWorkerImage" .Values.workerImages.nodeDefault | quote }}
+  value: {{ include "eevee.workerImage" .Values.workerImages.nodeDefault | quote }}
 - name: WORKER_IMAGE_JAVASCRIPT_DEFAULT
-  value: {{ include "eevee.latestWorkerImage" .Values.workerImages.javascriptDefault | quote }}
+  value: {{ include "eevee.workerImage" .Values.workerImages.javascriptDefault | quote }}
 - name: WORKER_IMAGE_NODE_TERAORM
-  value: {{ include "eevee.latestWorkerImage" .Values.workerImages.nodeTeraorm | quote }}
+  value: {{ include "eevee.workerImage" .Values.workerImages.nodeTeraorm | quote }}
 - name: WORKER_IMAGE_NODE_NESTJS
-  value: {{ include "eevee.latestWorkerImage" .Values.workerImages.nodeNestjs | quote }}
+  value: {{ include "eevee.workerImage" .Values.workerImages.nodeNestjs | quote }}
 - name: WORKER_IMAGE_NODE_GRPCJS
-  value: {{ include "eevee.latestWorkerImage" .Values.workerImages.nodeGrpcjs | quote }}
+  value: {{ include "eevee.workerImage" .Values.workerImages.nodeGrpcjs | quote }}
 - name: WORKER_IMAGE_NODE_NEXTJS_CYPRESS
-  value: {{ include "eevee.latestWorkerImage" .Values.workerImages.nodeNextjsCypress | quote }}
+  value: {{ include "eevee.workerImage" .Values.workerImages.nodeNextjsCypress | quote }}
 - name: WORKER_IMAGE_NODE_REACTJS_CYPRESS
-  value: {{ include "eevee.latestWorkerImage" .Values.workerImages.nodeReactjsCypress | quote }}
+  value: {{ include "eevee.workerImage" .Values.workerImages.nodeReactjsCypress | quote }}
 - name: WORKER_IMAGE_PYTHON_DEFAULT
-  value: {{ include "eevee.latestWorkerImage" (.Values.workerImages.pythonDefault | default "ghcr.io/cocsi-mg/worker-python-default-img:latest") | quote }}
+  value: {{ include "eevee.workerImage" (.Values.workerImages.pythonDefault | default "ghcr.io/cocsi-mg/worker-python-default-img:latest") | quote }}
 - name: WORKER_IMAGE_NODE_DEFAULT_POSTGRESQL
-  value: {{ include "eevee.latestWorkerImage" .Values.workerImages.nodeDefaultPostgresql | quote }}
+  value: {{ include "eevee.workerImage" .Values.workerImages.nodeDefaultPostgresql | quote }}
 - name: WORKER_IMAGE_NODE_NESTJS_POSTGRESQL
-  value: {{ include "eevee.latestWorkerImage" .Values.workerImages.nodeNestjsPostgresql | quote }}
+  value: {{ include "eevee.workerImage" .Values.workerImages.nodeNestjsPostgresql | quote }}
 {{- end -}}
 
 {{/*

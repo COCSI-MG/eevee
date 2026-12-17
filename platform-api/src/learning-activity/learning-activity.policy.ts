@@ -55,6 +55,11 @@ function validatePracticeTask(
     }
     if (!Array.isArray(rows) || rows.length > 200)
       throw new BadRequestException('Use no máximo 200 linhas esperadas.');
+  } else if (lab === PracticeLab.TERRAFORM_ANSIBLE) {
+    if (!task.variant || !task.validationScript?.trim() || !task.starter.trim())
+      throw new BadRequestException(
+        'Configure a variante, o arquivo inicial e o script de validação.',
+      );
   } else if (
     !task.tool ||
     !task.expectedValue ||

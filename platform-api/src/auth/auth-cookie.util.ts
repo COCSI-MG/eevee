@@ -1,5 +1,6 @@
 import { ConfigService } from '@nestjs/config';
 import { Response } from 'express';
+import { platformModuleCookiePath } from 'src/platform/modules/module-registry';
 
 export const AUTH_COOKIE_NAME = 'eevee_auth';
 export const REFRESH_COOKIE_NAME = 'eevee_refresh';
@@ -100,6 +101,18 @@ export function clearAuthCookie(
   configService: ConfigService,
 ) {
   response.clearCookie(AUTH_COOKIE_NAME, getAuthCookieOptions(configService));
+}
+
+/** Clears the HttpOnly session used by a route-composed platform module. */
+export function clearModuleSessionCookie(
+  response: Response,
+  configService: ConfigService,
+  moduleId: string,
+) {
+  response.clearCookie(`eevee_module_${moduleId}`, {
+    ...getAuthCookieOptions(configService),
+    path: platformModuleCookiePath(moduleId),
+  });
 }
 
 export function getTokenFromCookieHeader(cookieHeader?: string) {

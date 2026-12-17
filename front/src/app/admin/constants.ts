@@ -5,10 +5,16 @@ import {
   FileText,
   CodeSquareIcon,
   FlaskConical,
+  Puzzle,
 } from 'lucide-react';
 import { Route } from '@/app/routes';
 
 export const TEACHER_ROUTES = [
+  {
+    href: '/modules',
+    label: 'Módulos',
+    icon: Puzzle,
+  },
   {
     href: '/admin/classes',
     label: 'Turmas',

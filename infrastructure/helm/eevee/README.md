@@ -102,6 +102,36 @@ single release:
 | cert-manager      | Namespace-scoped `Issuer` (optional)              |
 | Config / Secret   | `eevee-config` ConfigMap + `eevee-secrets` Secret |
 
+## Platform modules
+
+The EEVEE entrypoint is the single public route concentrator for reviewed
+micro front-ends. A module deploys its own Helm chart and services in the same
+namespace; this chart adds the public route only when the module is enabled.
+
+For ESPEON, create one out-of-band Secret whose key is shared with the ESPEON
+chart, then enable both the route and API registry entry:
+
+```yaml
+config:
+  PLATFORM_MODULES_ENABLED: espeon
+platformModules:
+  espeon:
+    enabled: true
+    sessionSecret:
+      name: eevee-platform-module-sessions
+      key: espeon
+```
+
+`eevee-platform-module-sessions/espeon` must contain a high-entropy secret.
+It signs short-lived, `aud=espeon` module cookies; it is not the EEVEE JWT
+secret and must never be placed in a ConfigMap or browser environment. Deploy
+the ESPEON chart with the same existing Secret reference before enabling this
+route. The public paths are `/modules/espeon/`, `/modules/espeon/api/`, and
+`/modules/espeon/ws/`.
+
+This replaces the previous raw manifests under `k8s/` and the Kustomize
+`overlays/prod` overlay.
+
 ## Operator workflow (shared cluster, namespace-scoped)
 
 ### CI configuration and image ownership
@@ -267,6 +297,10 @@ it to `{}` to schedule freely.
 The chart passes the worker images under `workerImages.*` to Assignment
 Runner. The grading pod's init container uses the full reference in
 `workerImages.bootstrap`. The defaults point to the COCSI-MG GHCR packages.
+Every configured tag or digest is preserved exactly. For a coordinated release,
+set the complete worker references explicitly; rebuilding applications does not
+publish workers or update these values automatically. Makefile worker targets
+now honor `TAG`, just like the application and file-storage image targets.
 
 ```yaml
 workerImages:

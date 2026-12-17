@@ -1,5 +1,6 @@
 export interface AssignmentFormProps {
   existingAssignmentId?: number;
+  initialClassId?: number;
 }
 
 export interface UpdateAssignmentPageProps {

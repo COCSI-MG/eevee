@@ -31,6 +31,9 @@ jest.mock("../_utils/workspace.utils", () => ({
   }),
   findFirstFile: (t: FileNode) => t.children?.[0],
   getAssignmentBoilerplate: () => "",
+  getAssignmentFileContent: () => "",
+  repairWorkspaceStarterFiles: (files: unknown) => files,
+  repairWorkspaceStarterTree: (tree: unknown) => tree,
 }));
 const tree = (content: string): FileNode => ({
   id: "root",

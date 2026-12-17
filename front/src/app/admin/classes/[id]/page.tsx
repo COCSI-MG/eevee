@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { ClassModuleSettings } from "@/components/classes/class-module-settings";
 import Link from "next/link";
 
 import { useState } from "react";
@@ -27,7 +28,7 @@ import { SelectedUser } from "@/types/shared";
 import { AxiosError } from "axios";
 import * as Yup from "yup";
 import QueryErrorState from "@/components/shared/query-error-state";
-import { LearningActivityList } from "@/components/learning/activity-list";
+import { ClassActivityCatalog } from "@/components/learning/class-activity-catalog";
 import { useAuthContext } from "@/hooks/use-auth-context";
 import { UserRole } from "@/app/interface/platform-api/user";
 import { UsersService } from "@/app/integration/platform-api/user";
@@ -116,6 +117,7 @@ export default function ClassEditPage() {
       name: "",
       description: "",
       students: [] as number[],
+      activityModules: ["eevee"],
       teacherId: undefined
     },
     validationSchema: classUpsertSchema,
@@ -156,6 +158,7 @@ export default function ClassEditPage() {
         name: classData.name,
         description: classData.description || "",
         students: studentsSelected,
+        activityModules: classData.activityModules ?? ["eevee"],
         teacherId: classData.teacherId ?? undefined
       });
 
@@ -317,6 +320,8 @@ export default function ClassEditPage() {
           </Card>
         </div>
 
+        <ClassModuleSettings value={formik.values.activityModules ?? ["eevee"]} onChange={value => formik.setFieldValue("activityModules", value)} />
+
         <div className="flex justify-end mt-6">
           <Button
             variant="outline"
@@ -332,7 +337,7 @@ export default function ClassEditPage() {
           </Button>
         </div>
       </form>
-      {!isNewClass && <section className="space-y-4 border-t pt-8"><Link href={`/admin/invitations?classId=${id}`} className="inline-block rounded-lg bg-primary px-4 py-2 text-primary-foreground">Convidar alunos para esta turma</Link><h2 className="text-2xl font-semibold">Práticas e questionários</h2><LearningActivityList classId={Number(id)} admin /></section>}
+      {!isNewClass && <section className="space-y-4 border-t pt-8"><Link href={`/admin/invitations?classId=${id}`} className="inline-block rounded-lg bg-primary px-4 py-2 text-primary-foreground">Convidar alunos para esta turma</Link><h2 className="text-2xl font-semibold">Atividades da disciplina</h2><ClassActivityCatalog classId={Number(id)} manage /></section>}
     </div>
   );
 }

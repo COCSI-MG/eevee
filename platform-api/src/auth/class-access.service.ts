@@ -7,6 +7,7 @@ import { Class } from 'src/class/entities/class.entity';
 import { UserClass } from 'src/user-class/entities/user-class.entity';
 import { Assignment } from 'src/assignment/entities/assignment.entity';
 import { Template } from 'src/template/entities/template.entity';
+import { assertClassActivityModule } from 'src/platform/modules/class-activity-modules';
 
 @Injectable()
 export class ClassAccessService {
@@ -54,12 +55,13 @@ export class ClassAccessService {
     throw new NotFoundException('Class not found');
   }
 
-  async assertAssignmentAccess(assignmentId: number, manage = false): Promise<Assignment> {
+  async assertAssignmentAccess(assignmentId: number, manage = false, requireEnabledModule = false): Promise<Assignment> {
     const assignment = await this.assignments.findOne({ where: { id: assignmentId } });
 
     if (!assignment) throw new NotFoundException('Assignment not found');
 
-    await this.assertClassAccess(assignment.classId, manage);
+    const course = await this.assertClassAccess(assignment.classId, manage);
+    if (requireEnabledModule) assertClassActivityModule(course, assignment.activityModuleId ?? 'eevee');
 
     return assignment;
   }

@@ -1,0 +1,185 @@
+[
+  {
+    "directory": "design-tokens",
+    "name": "@cocsi-mg/eevee-design-tokens",
+    "previous": "0.1.0",
+    "version": "0.2.0",
+    "changed": true,
+    "changedFiles": [
+      "README.md",
+      "dist/index.d.ts",
+      "dist/index.js",
+      "dist/index.js.map",
+      "dist/tokens.css",
+      "dist/tokens.d.ts",
+      "dist/tokens.js",
+      "dist/tokens.js.map"
+    ],
+    "manifestFields": [
+      "exports",
+      "types",
+      "sideEffects"
+    ],
+    "publishedArchiveSha512": "RyLvHHzIRo6YEXj+GF5bgqIN/3qXtO6DCeqpZPcwfVXL4jr89W/75HALiYKzah2aPPhRsdgzlUYlqG3oHcWb5g=="
+  },
+  {
+    "directory": "platform-auth",
+    "name": "@cocsi-mg/eevee-platform-auth",
+    "previous": "0.1.0",
+    "version": "0.2.0",
+    "changed": true,
+    "changedFiles": [
+      "README.md",
+      "dist/authentication.d.ts",
+      "dist/authentication.js",
+      "dist/context.d.ts",
+      "dist/context.js",
+      "dist/credentials.d.ts",
+      "dist/credentials.js",
+      "dist/index.d.ts",
+      "dist/index.js",
+      "dist/permissions.d.ts",
+      "dist/permissions.js",
+      "dist/principal.d.ts",
+      "dist/principal.js",
+      "dist/string-list.d.ts",
+      "dist/string-list.js",
+      "dist/types.d.ts",
+      "dist/types.js"
+    ],
+    "manifestFields": [
+      "main",
+      "exports",
+      "types"
+    ],
+    "publishedArchiveSha512": "FjaHvyumOMItIyDiYWDGOMofXpiQYDQ26VVaSmy78lzLvsCrwpdITUJx5bF35B2UlGG5Y1jh0/lxb6RIVq6M0Q=="
+  },
+  {
+    "directory": "platform-runtime",
+    "name": "@cocsi-mg/eevee-platform-runtime",
+    "previous": "0.1.0",
+    "version": "0.2.0",
+    "changed": true,
+    "changedFiles": [
+      "README.md",
+      "dist/canonical.d.ts",
+      "dist/canonical.js",
+      "dist/client.d.ts",
+      "dist/client.js",
+      "dist/command.d.ts",
+      "dist/command.js",
+      "dist/constants.d.ts",
+      "dist/constants.js",
+      "dist/dispatcher.d.ts",
+      "dist/dispatcher.js",
+      "dist/errors.d.ts",
+      "dist/errors.js",
+      "dist/events.d.ts",
+      "dist/events.js",
+      "dist/gateway.d.ts",
+      "dist/gateway.js",
+      "dist/index.d.ts",
+      "dist/index.js",
+      "dist/keys.d.ts",
+      "dist/keys.js",
+      "dist/memory-state.d.ts",
+      "dist/memory-state.js",
+      "dist/scope.d.ts",
+      "dist/scope.js",
+      "dist/signing.d.ts",
+      "dist/signing.js",
+      "dist/types.d.ts",
+      "dist/types.js",
+      "dist/validation.d.ts",
+      "dist/validation.js"
+    ],
+    "manifestFields": [
+      "main",
+      "exports",
+      "types"
+    ],
+    "publishedArchiveSha512": "n4wqXJnt4ykWSKXrIxUNUoFrcVv5ztiRutNcHjoZPTcKBFXjzUuJYDGdsESyun4r2UXwQskV0uCQVERcTURdlQ=="
+  },
+  {
+    "directory": "platform-extensions",
+    "name": "@cocsi-mg/eevee-platform-extensions",
+    "previous": "0.1.0",
+    "version": "0.2.0",
+    "changed": true,
+    "changedFiles": [
+      "README.md",
+      "dist/constants.d.ts",
+      "dist/constants.js",
+      "dist/descriptor.d.ts",
+      "dist/descriptor.js",
+      "dist/errors.d.ts",
+      "dist/errors.js",
+      "dist/index.d.ts",
+      "dist/index.js",
+      "dist/registry.d.ts",
+      "dist/registry.js",
+      "dist/types.d.ts",
+      "dist/types.js",
+      "dist/validation.d.ts",
+      "dist/validation.js"
+    ],
+    "manifestFields": [
+      "main",
+      "exports",
+      "types"
+    ],
+    "publishedArchiveSha512": "dBJ0fUPqDawHeMtdLH0rhBUas0pwwkSjBlk5qG6ydCM9tobLErJZNpvj4dLWJ9OrzsNIvQeQUUinxFXQwzC9Cg=="
+  },
+  {
+    "directory": "platform-ui",
+    "name": "@cocsi-mg/eevee-platform-ui",
+    "previous": "0.1.0",
+    "version": "0.2.0",
+    "changed": true,
+    "changedFiles": [
+      "README.md",
+      "dist/components/Button.d.ts",
+      "dist/components/Button.js",
+      "dist/components/Button.js.map",
+      "dist/components/Panel.d.ts",
+      "dist/components/Panel.js",
+      "dist/components/Panel.js.map",
+      "dist/components/StatusMessage.d.ts",
+      "dist/components/StatusMessage.js",
+      "dist/components/StatusMessage.js.map",
+      "dist/components/Surface.d.ts",
+      "dist/components/Surface.js",
+      "dist/components/Surface.js.map",
+      "dist/index.d.ts",
+      "dist/index.js",
+      "dist/index.js.map",
+      "dist/styles.css",
+      "dist/utils/classNames.d.ts",
+      "dist/utils/classNames.js",
+      "dist/utils/classNames.js.map"
+    ],
+    "manifestFields": [
+      "exports",
+      "types",
+      "sideEffects",
+      "peerDependencies"
+    ],
+    "publishedArchiveSha512": "I0pi0VPkrty4F/IcGWCsKhx7s/86xKDMfCUgVlccHSJmQF0RszdK1cjc/ZoAqTAR+qSOhbYvj6Kl+3D9zKZJyg=="
+  },
+  {
+    "directory": "file-storage",
+    "name": "@cocsi-mg/eevee-file-storage",
+    "version": "0.1.0",
+    "changed": true,
+    "previous": null,
+    "reason": "first publication"
+  },
+  {
+    "directory": "learning-module-contracts",
+    "name": "@cocsi-mg/eevee-learning-module-contracts",
+    "version": "0.1.0",
+    "changed": true,
+    "previous": null,
+    "reason": "first publication"
+  }
+]

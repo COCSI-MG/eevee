@@ -1,0 +1,13 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "declarationMap": false,
+    "inlineSources": true,
+    "verbatimModuleSyntax": true
+  },
+  "include": ["src"]
+}

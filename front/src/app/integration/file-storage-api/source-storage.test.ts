@@ -30,7 +30,9 @@ const { issueGrant } = require(
   resolve(process.cwd(), "../file-storage-api/dist/grants.js"),
 );
 
-describe("direct source upload transport", () => {
+// This fixture runs the actual Linux-only durable storage service.
+const describeWithStorage = process.platform === "win32" ? describe.skip : describe;
+describeWithStorage("direct source upload transport", () => {
   const secret = "local-synthetic-storage-secret-do-not-use-in-production";
   const scope = "eevee-u1-a1";
   type Workspace = {

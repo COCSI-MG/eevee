@@ -1,0 +1,44 @@
+name: CI front
+
+on:
+    pull_request:
+        branches:
+            - develop
+            - main
+        paths:
+            - "front/**"
+            - "file-storage-api/**"
+            - "packages/file-storage/**"
+            - "packages/learning-module-contracts/**"
+            - "packages/execution-contracts/**"
+            - "packages/tsconfig.base.json"
+            - ".github/workflows/ci-front.yaml"
+
+jobs:
+    build:
+        runs-on: ubuntu-latest
+        defaults:
+            run:
+              working-directory: front
+        steps:
+            - uses: actions/checkout@v4
+            - name: Node.js Setup
+              uses: actions/setup-node@v4
+              with:
+                node-version: "22"
+                cache: "npm"
+                cache-dependency-path: front/package-lock.json
+            - run: npm ci
+            - name: Build durable storage fixture
+              run: |
+                npm --prefix ../packages/learning-module-contracts ci
+                npm --prefix ../packages/learning-module-contracts run build
+                npm --prefix ../packages/file-storage ci
+                npm --prefix ../file-storage-api ci
+                npm --prefix ../file-storage-api run build
+            - name: Tests
+              run: npm test -- --runInBand
+            - name: Run lint
+              run: npm run lint
+            - name: Build
+              run: npm run build

@@ -1,8 +1,9 @@
 const { spawnSync } = require("node:child_process");
-const { createHash, randomBytes } = require("node:crypto");
-const { appendFileSync, existsSync, readdirSync, readFileSync } = require("node:fs");
+const { randomBytes } = require("node:crypto");
+const { appendFileSync, existsSync, readFileSync } = require("node:fs");
 const { join } = require("node:path");
 const { parseEnv } = require("node:util");
+const { storageRuntimeBundle, storageResources } = require("./runtime-bundle.cjs");
 
 const namespace = "eevee-dev-storage";
 const service = "source-storage";
@@ -88,6 +89,8 @@ function configureStorage(port) {
   if (env[keyName] && env[keyName].length < 32) {
     throw new Error(`${keyName} em platform-api/.env precisa de pelo menos 32 caracteres.`);
   }
+  // Validate the complete build before changing any Kubernetes resource.
+  const bundle = storageRuntimeBundle();
 
   apply(
     { apiVersion: "v1", kind: "Namespace", metadata: { name: namespace } },
@@ -111,25 +114,16 @@ function configureStorage(port) {
   const pvc = kubectl(["get", "pvc", claim, "--ignore-not-found", "-o", "name"]);
   if (!pvc) kubectl(["create", "-f", join(__dirname, "minikube-pvc.yaml")]);
 
-  const outputDirectory = join(__dirname, "../../file-storage-api/dist");
-  const modules = readdirSync(outputDirectory).filter((name) => name.endsWith(".js")).sort();
-  const data = Object.fromEntries(
-    modules.map((name) => [name, readFileSync(join(outputDirectory, name), "utf8")]),
-  );
-  apply({ apiVersion: "v1", kind: "ConfigMap", metadata: { name: service }, data });
-  kubectl(["apply", "-f", join(__dirname, "minikube.yaml")]);
-  // Roll the pod when its source or injected Secret changes.
-  const checksum = createHash("sha256")
-    .update(JSON.stringify([data, secretVersion]))
-    .digest("hex");
-  const patch = {
-    spec: {
-      template: {
-        metadata: { annotations: { "eevee/storage-config-checksum": checksum } },
-      },
-    },
-  };
-  kubectl(["patch", "deployment", service, "--type=merge", "-p", JSON.stringify(patch)]);
+  apply({ apiVersion: "v1", kind: "ConfigMap", metadata: { name: service }, data: bundle.data });
+  // Parse the YAML through kubectl, then apply one complete desired Deployment.
+  // Projection paths include node_modules, rather than losing shared packages.
+  const documents = readFileSync(join(__dirname, "minikube.yaml"), "utf8")
+    .split(/^---[ \t]*(?:#.*)?$/m).filter((document) => document.trim());
+  const manifest = { apiVersion: "v1", kind: "List", items: documents.map((document) =>
+    JSON.parse(kubectl([
+      "create", "--dry-run=client", "--validate=false", "-f", "-", "-o", "json",
+    ], { input: document }))) };
+  apply(storageResources(manifest, bundle, secretVersion));
   kubectl(["rollout", "status", `deployment/${service}`, "--timeout=180s"]);
 
   console.log(`Abrindo túnel da File Storage API em ${url}. Use Ctrl+C para fechar.`);

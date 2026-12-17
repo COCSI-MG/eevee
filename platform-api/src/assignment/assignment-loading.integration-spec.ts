@@ -112,6 +112,17 @@ describe('assignment relation loading against PostgreSQL', () => {
     expect(row).toMatchObject({ boilerplate: 'test boilerplate' });
   });
 
+  it('keeps the complete staff membership list while student details remain limited to the current member',async()=>{
+    currentUser={userId:teacher.id,role:UserRole.ADMIN};
+    const staff=await service.findOne(assignments[0].id);
+    expect(staff.class.userClasses?.map(row=>row.userId).sort((a,b)=>a-b)).toEqual(students.map(row=>row.id).sort((a,b)=>a-b));
+    expect(staff.assignmentAttempts).toHaveLength(81);
+    currentUser={userId:students[0].id,role:UserRole.STUDENT};
+    const student=await service.findOne(assignments[0].id);
+    expect(student.class.userClasses?.map(row=>row.userId)).toEqual([students[0].id]);
+    expect(student.assignmentAttempts.every(row=>row.userId===students[0].id)).toBe(true);
+  });
+
   it('lists admin assignments without histories and includes deactivated class names', async () => {
     currentUser = { userId: teacher.id, role: UserRole.ADMIN };
     const classes = source.getRepository(Class);

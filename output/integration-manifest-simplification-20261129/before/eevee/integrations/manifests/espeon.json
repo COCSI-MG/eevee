@@ -1,0 +1,47 @@
+{
+  "$schema": "../../packages/learning-module-contracts/integration-manifest.schema.json",
+  "schemaVersion": 1,
+  "contract": {
+    "package": "@cocsi-mg/eevee-learning-module-contracts",
+    "version": "0.2.0",
+    "activityApiVersion": 1
+  },
+  "packageDefinitions": {
+    "backend": "../backend/package.json",
+    "frontend": "../frontend/package.json"
+  },
+  "moduleDefinition": {
+    "id": "espeon",
+    "label": "ESPEON",
+    "icon": "database",
+    "description": "Laboratório ESPEON para exercícios e exploração SQL.",
+    "route": "/modules/espeon/",
+    "healthPath": "/modules/espeon/api/healthz",
+    "status": "active",
+    "allowedRoles": [
+      "admin",
+      "professor",
+      "aluno"
+    ]
+  },
+  "routing": {
+    "frontendPort": 5173,
+    "backendPort": 3200,
+    "websocketPort": 3201,
+    "preservePrefix": false
+  },
+  "provider": {
+    "id": "espeon",
+    "credentialEnv": "LEARNING_MODULE_ESPEON_SERVICE_CREDENTIAL",
+    "schema": "espeon.sql/v1",
+    "experience": {
+      "id": "espeon",
+      "label": "Abrir no ESPEON",
+      "routePrefix": "/modules/espeon/",
+      "routeTemplate": "/modules/espeon/home?activityProvider={providerId}&activity={activityId}&classId={classId}",
+      "capabilities": [
+        "sql.query/v1"
+      ]
+    }
+  }
+}

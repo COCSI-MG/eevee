@@ -43,6 +43,15 @@ spec:
               containerPort: {{ .Values.platformApi.metrics.port }}
             {{- end }}
           env:
+            - name: ACTIVITY_EXPERIENCES_JSON
+              valueFrom:
+                configMapKeyRef: { name: eevee-config, key: ACTIVITY_EXPERIENCES_JSON }
+            - name: ACTIVITY_PROVIDERS_JSON
+              valueFrom:
+                configMapKeyRef: { name: eevee-config, key: ACTIVITY_PROVIDERS_JSON }
+            - name: PLATFORM_MODULE_DEFINITIONS_JSON
+              valueFrom:
+                configMapKeyRef: { name: eevee-config, key: PLATFORM_MODULE_DEFINITIONS_JSON }
             - name: EEVEE_STORAGE_URL
               value: "http://source-storage:3020"
             - name: STORAGE_MAX_FILE_BYTES
@@ -74,11 +83,42 @@ spec:
             {{- include "eevee.appEnv" . | nindent 12 }}
             - name: PORT
               value: {{ .Values.platformApi.containerPort | quote }}
+            - name: PLATFORM_MODULES_ENABLED
+              valueFrom:
+                configMapKeyRef:
+                  name: eevee-config
+                  key: PLATFORM_MODULES_ENABLED
+            - name: PLATFORM_MODULE_SESSION_ISSUER
+              valueFrom:
+                configMapKeyRef:
+                  name: eevee-config
+                  key: PLATFORM_MODULE_SESSION_ISSUER
+            - name: PLATFORM_MODULE_SESSION_TTL_SECONDS
+              valueFrom:
+                configMapKeyRef:
+                  name: eevee-config
+                  key: PLATFORM_MODULE_SESSION_TTL_SECONDS
             - name: JWT_SECRET
               valueFrom:
                 secretKeyRef:
                   name: {{ .Values.secrets.name }}
                   key: JWT_SECRET
+            {{- range $name, $module := .Values.platformModules }}
+            {{- if $module.enabled }}
+            - name: {{ printf "PLATFORM_MODULE_SESSION_SECRET_%s" (upper (replace "-" "_" $module.id)) }}
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $module.sessionSecret.name }}
+                  key: {{ $module.sessionSecret.key }}
+            {{- if $module.integrationEnabled }}
+            - name: {{ printf "INTEGRATION_MODULE_%s_SERVICE_CREDENTIAL" (upper (replace "-" "_" $module.id)) }}
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $module.integrationCredential.name }}
+                  key: {{ $module.integrationCredential.key }}
+            {{- end }}
+            {{- end }}
+            {{- end }}
           resources:
             {{- toYaml .Values.platformApi.resources | nindent 12 }}
           readinessProbe:

@@ -123,6 +123,7 @@ const alertPolicyDefault = {
 
 export const AssignmentForm: React.FC<AssignmentFormProps> = ({
   existingAssignmentId,
+  initialClassId,
 }) => {
   const [currentStep, setCurrentStep] = useState(1);
 
@@ -160,11 +161,13 @@ export const AssignmentForm: React.FC<AssignmentFormProps> = ({
         (existingAssignment?.workerType ||
           WorkerType.NODE_DEFAULT) as WorkerType
       ],
-    classId: existingAssignment?.classId ?? 0,
+    classId: existingAssignment?.classId ?? initialClassId ?? 0,
     initSqlScript: existingAssignment?.initSqlScript ?? "",
     answerKeyVisible: existingAssignment?.answerKeyVisible ?? false,
     allowCopyPaste: existingAssignment?.allowCopyPaste ?? false,
     allowProjectImport: existingAssignment?.allowProjectImport ?? false,
+    allowedExperiences: [existingAssignment?.activityModuleId ?? 'eevee'],
+    activityModuleId: existingAssignment?.activityModuleId ?? 'eevee',
     alertPolicy: existingAssignment?.alertPolicy ?? alertPolicyDefault
   };
 
@@ -186,6 +189,13 @@ export const AssignmentForm: React.FC<AssignmentFormProps> = ({
       templates: selectedTemplates,
     });
   };
+
+  useEffect(() => {
+    if (existingAssignment?.activityModuleId && existingAssignment.activityModuleId !== 'eevee')
+      window.location.replace((existingAssignment.activityModuleId === 'ninetails' ? '/ninetails/' : '/modules/' + existingAssignment.activityModuleId + '/') + 'activities/' + existingAssignment.id + '/edit?classId=' + existingAssignment.classId);
+  }, [existingAssignment]);
+  const nativeClasses = classes?.filter(course => (course.activityModules ?? ['eevee']).includes('eevee'));
+  if (existingAssignment?.activityModuleId && existingAssignment.activityModuleId !== 'eevee') return <p>Abrindo o formulário do módulo…</p>;
 
   if (existingAssignmentId && isAssignmentError) {
     return (
@@ -339,7 +349,7 @@ export const AssignmentForm: React.FC<AssignmentFormProps> = ({
               <div className="max-w-7xl mx-auto">
                 <Form className="w-full">
                   {currentStepDef?.id === "config" && (
-                    <AssignmentConfigForm classes={classes || []} />
+                    <AssignmentConfigForm classes={nativeClasses || []} />
                   )}
                   {currentStepDef?.id === "templates" && (
                     <TemplateCard
@@ -366,7 +376,7 @@ export const AssignmentForm: React.FC<AssignmentFormProps> = ({
                   {currentStepDef?.id === "review" && (
                     <AssignmentFormReview
                       values={values}
-                      classes={classes ?? []}
+                      classes={nativeClasses ?? []}
                       selectedTemplates={selectedTemplates}
                       weightError={weightError}
                     />

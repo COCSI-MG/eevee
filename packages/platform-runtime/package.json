@@ -1,0 +1,43 @@
+{
+  "name": "@cocsi-mg/eevee-platform-runtime",
+  "version": "0.2.0",
+  "description": "Signed, application-scoped execution protocol shared by EEVEE platform applications.",
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/COCSI-MG/eevee.git",
+    "directory": "packages/platform-runtime"
+  },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "require": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "clean": "node scripts/clean.cjs",
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "format": "prettier --write src test scripts README.md",
+    "format:check": "prettier --check src test scripts README.md",
+    "test": "node --test test/*.test.cjs",
+    "prepublishOnly": "npm run clean && npm run build && npm test"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.5",
+    "prettier": "3.9.10",
+    "typescript": "5.9.3"
+  },
+  "license": "Apache-2.0"
+}

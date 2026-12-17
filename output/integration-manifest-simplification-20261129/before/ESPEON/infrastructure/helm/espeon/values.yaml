@@ -1,0 +1,59 @@
+imagePullSecrets:
+  - name: ghcr-auth
+
+frontend:
+  image: ghcr.io/cocsi-mg/espeon-frontend:latest
+  replicas: 1
+  resources:
+    requests: { memory: 64Mi }
+    limits: { memory: 256Mi }
+
+backend:
+  image: ghcr.io/cocsi-mg/espeon-backend:latest
+  replicas: 1
+  resources:
+    requests: { memory: 128Mi }
+    limits: { memory: 512Mi }
+  database:
+    host: ""
+    port: "5432"
+    name: ""
+    user: ""
+    # Existing Secret containing this key. It is never created by Helm.
+    secretName: espeon-secrets
+    passwordKey: MAIN_db_password
+  platformSession:
+    issuer: eevee-platform
+    existingSecret: eevee-platform-module-sessions
+    secretKey: espeon
+
+migration:
+  enabled: true
+  ttlSecondsAfterFinished: 300
+
+publicOrigin: ""
+activityHost:
+  endpoint: ""
+  existingSecret: eevee-learning-module-credentials
+  secretKey: espeon
+uploads:
+  existingClaim: ""
+  storageClass: ""
+  size: 2Gi
+sqlRuntime:
+  enabled: false
+  namespace: espeon-sql-runtime
+  image: postgres@sha256:4327b9fd295502f326f44153a1045a7170ddbfffed1c3829798328556cfd09e2
+  storageClass: ""
+  imagePullSecrets: []
+  quota:
+    requests.cpu: "2"
+    limits.cpu: "10"
+    requests.memory: 2Gi
+    limits.memory: 6Gi
+    requests.storage: 100Gi
+    persistentvolumeclaims: "100"
+    pods: "10"
+
+# The default 100 retained 1Gi volumes fit this explicit namespace quota.
+

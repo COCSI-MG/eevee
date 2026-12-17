@@ -32,7 +32,7 @@ export class AssignmentStorageController {
   }
 
   private async issueGrant(assignmentId: number, draft: StorageDraft) {
-    await this.classAccess.assertAssignmentAccess(assignmentId, draft === 'answer-key');
+    await this.classAccess.assertAssignmentAccess(assignmentId, draft === 'answer-key', true);
     await this.assignmentAlertService.assertCurrentUserNotSuspended(assignmentId);
     return createStorageGrant(this.requestContextService.getUser().userId, assignmentId, draft);
   }

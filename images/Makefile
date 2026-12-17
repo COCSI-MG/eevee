@@ -1,5 +1,7 @@
 .PHONY: build-all build-node build-node-teraorm build-nestjs build-javascript-default build-grpc build-bootstrap build-python-default build-react build-nextjs load-all load-react load-nextjs load-node load-node-teraorm load-nestjs load-grpc load-bootstrap load-python-default rebuild-all rebuild-react rebuild-nextjs rebuild-node rebuild-node-teraorm rebuild-nestjs rebuild-bootstrap rebuild-python-default help clean clean-minikube
 
+MINIKUBE_PROFILE ?= minikube
+
 DOCKER_REGISTRY ?=
 
 # Produces "name:tag" when REGISTRY is empty, or "registry/name:tag" otherwise
@@ -11,19 +13,17 @@ NODE_IMAGE     = worker-node-default-img
 JAVASCRIPT_DEFAULT_IMAGE = worker-node-javascript-default-img
 NODE_TERAORM_IMAGE = worker-node-teraorm-img
 NESTJS_IMAGE   = worker-nestjs-default-img
-GRPC_IMAGE     = worker-grpc-img
+GRPC_IMAGE     = worker-node-grpcjs-img
 PYTHON_IMAGE   = worker-python-default-img
 BOOTSTRAP_IMAGE = eevee-worker-bootstrap
 
 help:
-	@echo "CEFET EEVEE - Worker Build Commands"
-	@echo ""
-	@echo "Available commands:"
-	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## " }; {printf "\033[36m%-30s\033[0m %s\n", $$1, $$2}'
-	@echo ""
-	@echo "Variables:"
-	@echo "  DOCKER_REGISTRY - Docker registry to push images (default: docker.io/library)"
-	@echo "  Worker images always use :latest"
+	@echo "EEVEE worker images"
+	@echo "  make rebuild-all          Build and load worker images into Minikube"
+	@echo "  make build-all            Build images without publishing"
+	@echo "  make load-all             Load built images into Minikube"
+	@echo "  make rebuild-python-default / rebuild-bootstrap / rebuild-node"
+	@echo "  MINIKUBE_PROFILE defaults to minikube; DOCKER_REGISTRY is optional"
 
 build-all: build-react build-nextjs build-node build-javascript-default build-node-teraorm build-nestjs build-grpc build-python-default build-bootstrap ## Build all worker Docker images (legacy)
 
@@ -76,47 +76,47 @@ load-all: load-react load-nextjs load-node load-javascript-default load-node-ter
 
 load-react: ## Load the React Cypress worker Docker image into local Docker daemon
 	@echo "Loading React Cypress Worker Docker Image into minikube..."
-	minikube image load $(IMAGE_PREFIX)$(REACT_IMAGE):latest
+	minikube -p "$(MINIKUBE_PROFILE)" image load $(IMAGE_PREFIX)$(REACT_IMAGE):latest
 	@echo "React Cypress Worker Docker Image loaded successfully."
 
 load-nextjs: ## Load the Next.js Cypress worker Docker image into local Docker daemon
 	@echo "Loading Next.js Cypress Worker Docker Image into minikube..."
-	minikube image load $(IMAGE_PREFIX)$(NEXTJS_IMAGE):latest
+	minikube -p "$(MINIKUBE_PROFILE)" image load $(IMAGE_PREFIX)$(NEXTJS_IMAGE):latest
 	@echo "Next.js Cypress Worker Docker Image loaded successfully."
 
 load-node: ## Load the Node.js default worker Docker image into local Docker daemon
 	@echo "Loading Node.js Default Worker Docker Image into minikube..."
-	minikube image load $(IMAGE_PREFIX)$(NODE_IMAGE):latest
+	minikube -p "$(MINIKUBE_PROFILE)" image load $(IMAGE_PREFIX)$(NODE_IMAGE):latest
 	@echo "Node.js Default Worker Docker Image loaded successfully."
 
 load-javascript-default: ## Load the JavaScript default worker Docker image into minikube
 	@echo "Loading JavaScript Default Worker Docker Image into minikube..."
-	minikube image load $(IMAGE_PREFIX)$(JAVASCRIPT_DEFAULT_IMAGE):latest
+	minikube -p "$(MINIKUBE_PROFILE)" image load $(IMAGE_PREFIX)$(JAVASCRIPT_DEFAULT_IMAGE):latest
 	@echo "JavaScript Default Worker Docker Image loaded successfully."
 
 load-node-teraorm: ## Load the Node.js TeraORM worker Docker image into local Docker daemon
 	@echo "Loading Node.js TeraORM Worker Docker Image into minikube..."
-	minikube image load $(IMAGE_PREFIX)$(NODE_TERAORM_IMAGE):latest
+	minikube -p "$(MINIKUBE_PROFILE)" image load $(IMAGE_PREFIX)$(NODE_TERAORM_IMAGE):latest
 	@echo "Node.js TeraORM Worker Docker Image loaded successfully."
 
 load-nestjs: ## Load the Nest.js default worker Docker image into local Docker daemon
 	@echo "Loading Nest.js Default Worker Docker Image into minikube..."
-	minikube image load $(IMAGE_PREFIX)$(NESTJS_IMAGE):latest
+	minikube -p "$(MINIKUBE_PROFILE)" image load $(IMAGE_PREFIX)$(NESTJS_IMAGE):latest
 	@echo "Nest.js Default Worker Docker Image loaded successfully."
 
 load-grpc: ## Load the gRPC worker Docker image into local Docker daemon
 	@echo "Loading gRPC Worker Docker Image into minikube..."
-	minikube image load $(IMAGE_PREFIX)$(GRPC_IMAGE):latest
+	minikube -p "$(MINIKUBE_PROFILE)" image load $(IMAGE_PREFIX)$(GRPC_IMAGE):latest
 	@echo "gRPC Worker Docker Image loaded successfully."
 
 load-python-default: ## Load the Python pytest worker Docker image into local Docker daemon
 	@echo "Loading Python pytest Worker Docker Image into minikube..."
-	minikube image load $(IMAGE_PREFIX)$(PYTHON_IMAGE):latest
+	minikube -p "$(MINIKUBE_PROFILE)" image load $(IMAGE_PREFIX)$(PYTHON_IMAGE):latest
 	@echo "Python pytest Worker Docker Image loaded successfully."
 
 load-bootstrap: ## Load the worker-bootstrap Docker image into local Docker daemon
 	@echo "Loading worker-bootstrap Docker image into minikube..."
-	minikube image load $(IMAGE_PREFIX)$(BOOTSTRAP_IMAGE):latest
+	minikube -p "$(MINIKUBE_PROFILE)" image load $(IMAGE_PREFIX)$(BOOTSTRAP_IMAGE):latest
 	@echo "worker-bootstrap Docker image loaded successfully."
 
 rebuild-all: build-all load-all ## Rebuild and load all worker Docker images into local Docker daemon
@@ -139,26 +139,26 @@ rebuild-bootstrap: build-bootstrap load-bootstrap ## Rebuild and load the worker
 
 clean: ## Remove Docker images from local Docker daemon
 	@echo "Cleaning up Docker images..."
-	-docker rmi $(IMAGE_PREFIX)$(REACT_IMAGE):latest || true
-	-docker rmi $(IMAGE_PREFIX)$(NEXTJS_IMAGE):latest || true
-	-docker rmi $(IMAGE_PREFIX)$(NODE_IMAGE):latest || true
-	-docker rmi $(IMAGE_PREFIX)$(JAVASCRIPT_DEFAULT_IMAGE):latest || true
-	-docker rmi $(IMAGE_PREFIX)$(NODE_TERAORM_IMAGE):latest || true
-	-docker rmi $(IMAGE_PREFIX)$(NESTJS_IMAGE):latest || true
-	-docker rmi $(IMAGE_PREFIX)$(GRPC_IMAGE):latest || true
-	-docker rmi $(IMAGE_PREFIX)$(PYTHON_IMAGE):latest || true
-	-docker rmi $(IMAGE_PREFIX)$(BOOTSTRAP_IMAGE):latest || true
+	-docker rmi $(IMAGE_PREFIX)$(REACT_IMAGE):latest
+	-docker rmi $(IMAGE_PREFIX)$(NEXTJS_IMAGE):latest
+	-docker rmi $(IMAGE_PREFIX)$(NODE_IMAGE):latest
+	-docker rmi $(IMAGE_PREFIX)$(JAVASCRIPT_DEFAULT_IMAGE):latest
+	-docker rmi $(IMAGE_PREFIX)$(NODE_TERAORM_IMAGE):latest
+	-docker rmi $(IMAGE_PREFIX)$(NESTJS_IMAGE):latest
+	-docker rmi $(IMAGE_PREFIX)$(GRPC_IMAGE):latest
+	-docker rmi $(IMAGE_PREFIX)$(PYTHON_IMAGE):latest
+	-docker rmi $(IMAGE_PREFIX)$(BOOTSTRAP_IMAGE):latest
 	@echo "Docker images cleaned up."
 
 clean-minikube: ## Remove Docker images from minikube
 	@echo "Removing Docker images from minikube..."
-	-minikube image rm $(IMAGE_PREFIX)$(REACT_IMAGE):latest || true
-	-minikube image rm $(IMAGE_PREFIX)$(NEXTJS_IMAGE):latest || true
-	-minikube image rm $(IMAGE_PREFIX)$(NODE_IMAGE):latest || true
-	-minikube image rm $(IMAGE_PREFIX)$(JAVASCRIPT_DEFAULT_IMAGE):latest || true
-	-minikube image rm $(IMAGE_PREFIX)$(NODE_TERAORM_IMAGE):latest || true
-	-minikube image rm $(IMAGE_PREFIX)$(NESTJS_IMAGE):latest || true
-	-minikube image rm $(IMAGE_PREFIX)$(GRPC_IMAGE):latest || true
-	-minikube image rm $(IMAGE_PREFIX)$(PYTHON_IMAGE):latest || true
-	-minikube image rm $(IMAGE_PREFIX)$(BOOTSTRAP_IMAGE):latest || true
+	-minikube -p "$(MINIKUBE_PROFILE)" image rm $(IMAGE_PREFIX)$(REACT_IMAGE):latest
+	-minikube -p "$(MINIKUBE_PROFILE)" image rm $(IMAGE_PREFIX)$(NEXTJS_IMAGE):latest
+	-minikube -p "$(MINIKUBE_PROFILE)" image rm $(IMAGE_PREFIX)$(NODE_IMAGE):latest
+	-minikube -p "$(MINIKUBE_PROFILE)" image rm $(IMAGE_PREFIX)$(JAVASCRIPT_DEFAULT_IMAGE):latest
+	-minikube -p "$(MINIKUBE_PROFILE)" image rm $(IMAGE_PREFIX)$(NODE_TERAORM_IMAGE):latest
+	-minikube -p "$(MINIKUBE_PROFILE)" image rm $(IMAGE_PREFIX)$(NESTJS_IMAGE):latest
+	-minikube -p "$(MINIKUBE_PROFILE)" image rm $(IMAGE_PREFIX)$(GRPC_IMAGE):latest
+	-minikube -p "$(MINIKUBE_PROFILE)" image rm $(IMAGE_PREFIX)$(PYTHON_IMAGE):latest
+	-minikube -p "$(MINIKUBE_PROFILE)" image rm $(IMAGE_PREFIX)$(BOOTSTRAP_IMAGE):latest
 	@echo "Docker images removed from minikube."

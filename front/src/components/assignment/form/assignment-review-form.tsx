@@ -1,3 +1,4 @@
+import { AssignmentStarterFiles } from "./assignment-starter-files";
 import { Assignment } from "@/app/interface/platform-api/assignment";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -205,9 +206,7 @@ export default function AssignmentFormReview({
                   {ASSIGNMENT_FORM_TEXT.BOILERPLATE.TITLE}
                 </h4>
                 <div className="bg-background border border-border rounded-lg p-4 max-h-[300px] overflow-auto">
-                  <pre className="text-success text-sm font-mono whitespace-pre">
-                    {values.boilerplate}
-                  </pre>
+                  <AssignmentStarterFiles value={values.boilerplate ?? ""} workerType={values.workerType} />
                 </div>
               </div>
 

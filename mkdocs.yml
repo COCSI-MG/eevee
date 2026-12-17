@@ -92,6 +92,8 @@ nav:
       - Testar como estudante: teacher-guide/application-testing.md
   - Desenvolvimento:
       - Arquitetura: architecture.md
+      - Atividades compartilhadas: shared-activity-catalog.md
+      - Integração de novos módulos: integration-onboarding.md
       - Estrutura do projeto: project-structure.md
       - Tecnologias: technologies.md
       - Ambiente local e Docker: local-development.md

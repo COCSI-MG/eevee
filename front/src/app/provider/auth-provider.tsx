@@ -10,6 +10,7 @@ import { AuthSession } from "../interface/platform-api/auth";
 import { getDefaultRouteForRole } from "../routes";
 import { Route } from "../routes";
 import { setPendingClassInvitation } from "@/utils/pending-class-invitation";
+import { isSafePlatformModuleReturnTo } from "@/platform/module-registry";
 
 const AUTH_ROUTES = new Set(["/login", "/register"]);
 const RENEWAL_RATIO = 0.8;
@@ -17,7 +18,16 @@ const MIN_RENEWAL_DELAY_MS = 5_000;
 
 const isAuthRoute = (pathname: string) => AUTH_ROUTES.has(pathname);
 const isProtectedRoute = (pathname: string) =>
-  pathname.startsWith("/classes") || pathname.startsWith("/assignment");
+  pathname.startsWith("/classes") ||
+  pathname.startsWith("/assignment") ||
+  pathname.startsWith("/ninetails") ||
+  pathname.startsWith("/modules");
+
+const moduleReturnTo = () => {
+  if (typeof window === "undefined") return null;
+  const candidate = new URLSearchParams(window.location.search).get("returnTo");
+  return isSafePlatformModuleReturnTo(candidate) ? candidate : null;
+};
 
 export const AuthContext = React.createContext<
   | {
@@ -111,6 +121,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
 
     if (isAuthRoute(pathname) && user) {
+      const returnTo = moduleReturnTo();
+      // A module belongs to another application zone. Use a document
+      // navigation rather than Next's client router so its SPA owns the route.
+      if (returnTo) {
+        window.location.assign(returnTo);
+        return;
+      }
       router.replace(getDefaultRouteForRole(user.role));
       return;
     }
@@ -129,7 +146,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     if (validationTeacherWrongPath) router.replace("/admin/classes");
 
-  }, [isHydrating, pathname, router, user]);
+  }, [
+    isHydrating,
+    pathname,
+    router,
+    user,
+    validationStudentWrongPath,
+    validationTeacherWrongPath,
+  ]);
 
   const logout = useCallback(async () => {
     try {
