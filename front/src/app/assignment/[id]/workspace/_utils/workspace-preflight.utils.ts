@@ -163,6 +163,12 @@ function validateWorkerRequiredFiles(
   let reasonForFailure : FailureTypeWorker | null = null;
 
   switch (workerType) {
+    case WorkerType.JAVA_DEFAULT: {
+      if (!Object.keys(files).some((path) => path.endsWith(".java"))) {
+        return { ok: false, message: "Arquivo Java ausente", details: ["Inclua um arquivo .java no workspace antes de executar."] };
+      }
+      break;
+    }
     case WorkerType.JAVASCRIPT_DEFAULT: {
       const typescriptFile = Object.keys(files).find((path) => path.startsWith(SOURCE_DIRECTORY_PREFIX) && TYPESCRIPT_SOURCE_EXTENSION_REGEX.test(path));
 

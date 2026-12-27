@@ -1,5 +1,5 @@
 import { WorkerType } from 'src/worker/enum/worker-type.enum';
-import { mergeDependencies, splitDependencies } from 'src/utils/dependencies';
+import { mergeDependenciesForWorker, splitDependencies } from 'src/utils/dependencies';
 import {
   BadRequestException,
   ConflictException,
@@ -396,9 +396,9 @@ export class AssignmentService {
     );
   }
 
-  private normalizeDependencies(dependencies: string | undefined): string {
+  private normalizeDependencies(dependencies: string | undefined, workerType: WorkerType): string {
     try {
-      return mergeDependencies(splitDependencies(dependencies)).join(", ");
+      return mergeDependenciesForWorker(workerType, splitDependencies(dependencies)).join(", ");
     } catch (error) {
       throw new BadRequestException((error as Error).message);
     }
@@ -464,7 +464,7 @@ export class AssignmentService {
       classId: assignmentData.classId,
       title: assignmentData.title,
       description: assignmentData.description,
-      dependencies: this.normalizeDependencies(assignmentData.dependencies),
+      dependencies: this.normalizeDependencies(assignmentData.dependencies, assignmentData.workerType),
       maxAttempts: assignmentData.maxAttempts,
       startDate,
       dueDate,
@@ -973,7 +973,7 @@ export class AssignmentService {
 
       const d = updateAssignmentDto.dependencies ?? assignment.dependencies
 
-      dataToUpdate.dependencies = this.normalizeDependencies(d);
+      dataToUpdate.dependencies = this.normalizeDependencies(d, updateAssignmentDto.workerType ?? assignment.workerType);
 
     }
 

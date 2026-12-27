@@ -25,7 +25,7 @@ help:
 	@echo "  DOCKER_REGISTRY - Docker registry to push images (default: docker.io/library)"
 	@echo "  Worker images always use :latest"
 
-build-all: build-react build-nextjs build-node build-javascript-default build-node-teraorm build-nestjs build-grpc build-python-default build-bootstrap ## Build all worker Docker images (legacy)
+build-all: build-react build-nextjs build-node build-javascript-default build-node-teraorm build-nestjs build-grpc build-python-default build-java-default build-bootstrap ## Build all worker Docker images (legacy)
 
 build-react: ## Build the React Cypress worker Docker image
 	@echo "Building React Cypress worker Docker image..."
@@ -72,7 +72,7 @@ build-bootstrap: ## Build the worker-bootstrap Docker image
 	docker buildx build -t $(IMAGE_PREFIX)$(BOOTSTRAP_IMAGE):latest -f ./worker-bootstrap/Dockerfile ./worker-bootstrap
 	echo "worker-bootstrap Docker image built successfully."
 
-load-all: load-react load-nextjs load-node load-javascript-default load-node-teraorm load-nestjs load-grpc load-python-default load-bootstrap ## Load all worker Docker images into local Docker daemon
+load-all: load-react load-nextjs load-node load-javascript-default load-node-teraorm load-nestjs load-grpc load-python-default load-java-default load-bootstrap ## Load all worker Docker images into local Docker daemon
 
 load-react: ## Load the React Cypress worker Docker image into local Docker daemon
 	@echo "Loading React Cypress Worker Docker Image into minikube..."
@@ -146,6 +146,7 @@ clean: ## Remove Docker images from local Docker daemon
 	-docker rmi $(IMAGE_PREFIX)$(NODE_TERAORM_IMAGE):latest || true
 	-docker rmi $(IMAGE_PREFIX)$(NESTJS_IMAGE):latest || true
 	-docker rmi $(IMAGE_PREFIX)$(GRPC_IMAGE):latest || true
+	-docker rmi $(IMAGE_PREFIX)worker-java-default-img:latest || true
 	-docker rmi $(IMAGE_PREFIX)$(PYTHON_IMAGE):latest || true
 	-docker rmi $(IMAGE_PREFIX)$(BOOTSTRAP_IMAGE):latest || true
 	@echo "Docker images cleaned up."
@@ -159,6 +160,19 @@ clean-minikube: ## Remove Docker images from minikube
 	-minikube image rm $(IMAGE_PREFIX)$(NODE_TERAORM_IMAGE):latest || true
 	-minikube image rm $(IMAGE_PREFIX)$(NESTJS_IMAGE):latest || true
 	-minikube image rm $(IMAGE_PREFIX)$(GRPC_IMAGE):latest || true
+	-minikube image rm $(IMAGE_PREFIX)worker-java-default-img:latest || true
 	-minikube image rm $(IMAGE_PREFIX)$(PYTHON_IMAGE):latest || true
 	-minikube image rm $(IMAGE_PREFIX)$(BOOTSTRAP_IMAGE):latest || true
 	@echo "Docker images removed from minikube."
+
+.PHONY: build-java-default load-java-default rebuild-java-default test-java-default
+build-java-default: ## Build the Java/JUnit worker image
+	docker build -t $(IMAGE_PREFIX)worker-java-default-img:latest ./java-default
+
+load-java-default: ## Load the Java/JUnit worker into Minikube
+	minikube image load $(IMAGE_PREFIX)worker-java-default-img:latest
+
+rebuild-java-default: build-java-default load-java-default ## Build and load the Java worker
+
+test-java-default: build-java-default ## Run Java execution regression tests in Docker
+	docker run --rm -v "$(CURDIR)/java-default:/tests:ro" -w /tests --entrypoint python3 $(IMAGE_PREFIX)worker-java-default-img:latest -m unittest -v test_trigger.py

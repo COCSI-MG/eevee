@@ -1,5 +1,18 @@
 # Harness incremental: prontidão, memória e desempenho do EEVEE
 
+## Worker Java — Issue #264
+
+O incremento Java usa o contrato existente de bootstrap/Jobs, JDK 21 e JUnit
+Jupiter, com deadline compartilhado de 120 segundos. Critérios, comandos,
+resultados e limitações estão em [java-worker-harness.md](./java-worker-harness.md).
+
+Evidência local: 15 métodos de teste na imagem, três cenários de bootstrap com
+Docker e os mesmos três cenários com `WorkerService`/`KubernetesService` reais
+no Minikube. Sucesso, crédito parcial e erro de compilação produziram as notas
+esperadas. API (497 testes), frontend (103), runner (44), builds, upgrade dos
+Enums PostgreSQL e configuração Helm passaram. Não houve deploy em produção
+nem execução autenticada completa no navegador.
+
 ## Reconciliação com as otimizações de listas — 2026-10-18
 
 A base agora inclui o dashboard leve de #369 e as otimizações de atividades

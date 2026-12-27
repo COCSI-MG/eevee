@@ -1,3 +1,25 @@
+export const DEFAULT_JAVA_ASSIGNMENT_TEMPLATE = `public class App {
+    public static int add(int a, int b) {
+        return a + b;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(add(2, 3));
+    }
+}
+`;
+
+export const DEFAULT_JAVA_VALIDATION_SCRIPT = `import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+class AppTest {
+    @Test
+    void addsNumbers() {
+        assertEquals(5, App.add(2, 3));
+    }
+}
+`;
+
 import { WorkerType } from "@/app/interface/platform-api/worker";
 
 export const DEFAULT_ASSIGNMENT_TEMPLATE = `// PLEASE DONT RENAME THIS FUNCTION, THE TEST MAY FAIL
@@ -568,6 +590,7 @@ ${TEMPLATE_VARIABLES_SANITY_TEST.trim()}
 `;
 
 export const WorkerExibitionMap: Record<WorkerType, string> = {
+  [WorkerType.JAVA_DEFAULT]: "Java + JUnit",
   [WorkerType.NODE_DEFAULT]: WORKER_EXHIBITION_NODE_DEFAULT,
   [WorkerType.JAVASCRIPT_DEFAULT]: WORKER_EXHIBITION_JAVASCRIPT_DEFAULT,
   [WorkerType.NODE_NESTJS]: WORKER_EXHIBITION_NODE_NESTJS,
@@ -581,6 +604,7 @@ export const WorkerExibitionMap: Record<WorkerType, string> = {
 };
 
 export const WorkerDefaultTemplateMap: Record<WorkerType, string> = {
+  [WorkerType.JAVA_DEFAULT]: DEFAULT_JAVA_ASSIGNMENT_TEMPLATE,
   [WorkerType.NODE_DEFAULT]: DEFAULT_ASSIGNMENT_TEMPLATE,
   [WorkerType.JAVASCRIPT_DEFAULT]: DEFAULT_JAVASCRIPT_ASSIGNMENT_TEMPLATE,
   [WorkerType.NODE_NESTJS]: DEFAULT_NEST_JS_ASSIGNMENT_TEMPLATE,
@@ -594,6 +618,7 @@ export const WorkerDefaultTemplateMap: Record<WorkerType, string> = {
 };
 
 export const WorkerDefaultValidationScriptMap: Record<WorkerType, string> = {
+  [WorkerType.JAVA_DEFAULT]: DEFAULT_JAVA_VALIDATION_SCRIPT,
   [WorkerType.NODE_DEFAULT]: DEFAULT_VALIDATION_SCRIPT,
   [WorkerType.JAVASCRIPT_DEFAULT]: DEFAULT_JAVASCRIPT_VALIDATION_SCRIPT,
   [WorkerType.NODE_NESTJS]: DEFAULT_NEST_JS_VALIDATION_SCRIPT,
@@ -612,6 +637,7 @@ export const WorkerDefaultValidationScriptMap: Record<WorkerType, string> = {
  * - access typed template params via `./template-variables`
  */
 export const WorkerDefaultTemplateContentMap: Record<WorkerType, string> = {
+  [WorkerType.JAVA_DEFAULT]: DEFAULT_JAVA_VALIDATION_SCRIPT,
   [WorkerType.NODE_DEFAULT]: DEFAULT_TEMPLATE_CONTENT_NODE_DEFAULT,
   [WorkerType.JAVASCRIPT_DEFAULT]: DEFAULT_TEMPLATE_CONTENT_JAVASCRIPT_DEFAULT,
   [WorkerType.NODE_NESTJS]: DEFAULT_TEMPLATE_CONTENT_NODE_NESTJS,

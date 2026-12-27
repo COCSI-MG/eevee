@@ -140,13 +140,14 @@ export const AssignmentConfigForm: React.FC<AssignmentConfigFormProps> = ({
           <div className="space-y-2">
             <Label htmlFor="dependenciesInput">
               {ASSIGNMENT_FORM_TEXT.CONFIG.DEPENDENCIES_LABEL}{" "}
-              <Tooltip message={ASSIGNMENT_FORM_TEXT.CONFIG.DEPENDENCIES_TOOLTIP} />
+              <Tooltip message={values.workerType === WorkerType.JAVA_DEFAULT ? "Módulos Maven no formato grupo:artefato:versão, separados por vírgula." : ASSIGNMENT_FORM_TEXT.CONFIG.DEPENDENCIES_TOOLTIP} />
             </Label>
 
             <Field
               as="textarea"
               id="dependenciesInput"
               name="dependenciesInput"
+              placeholder={values.workerType === WorkerType.JAVA_DEFAULT ? "org.apache.commons:commons-lang3:3.17.0" : undefined}
               className="w-full p-2 bg-primary/20 border border-border rounded-md text-foreground"
             />
 

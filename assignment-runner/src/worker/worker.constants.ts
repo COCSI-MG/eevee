@@ -17,9 +17,13 @@ export const WORKER_JOB_PREFIX: Record<WorkerType, string> = {
   [WorkerType.NODE_NESTJS_POSTGRESQL]: 'worker-node-nestjs-pg',
   [WorkerType.NODE_TERAORM]: 'worker-node-teraorm',
   [WorkerType.PYTHON_DEFAULT]: 'worker-python-default',
+  [WorkerType.JAVA_DEFAULT]: 'worker-java-default',
 };
 
 export const WORKER_IMAGE_NAMES: Record<WorkerType, string> = {
+  [WorkerType.JAVA_DEFAULT]: getImageFromEnv(
+    'WORKER_IMAGE_JAVA_DEFAULT', 'docker.io/library/worker-java-default-img:latest',
+  ),
   [WorkerType.NODE_DEFAULT]: getImageFromEnv(
     'WORKER_IMAGE_NODE_DEFAULT',
     'docker.io/library/worker-node-default-img:latest',
