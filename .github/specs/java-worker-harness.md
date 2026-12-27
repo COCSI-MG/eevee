@@ -44,7 +44,8 @@ From the repository root:
 docker build -t worker-java-default-img:latest images/java-default
 docker run --rm -v "$PWD/images/java-default:/tests:ro" -w /tests \
   --entrypoint python3 worker-java-default-img:latest -m unittest -v test_trigger.py
-# Bootstrap smoke command added with the integration slice.
+python3 images/java-default/smoke.py
+(cd assignment-runner && node scripts/test-java-minikube.cjs)
 npm --prefix file-storage-api run build
 npm --prefix assignment-runner test -- --runInBand
 npm --prefix platform-api test -- --runInBand
@@ -63,9 +64,29 @@ Java language server, browser Java runtime, Maven/Gradle project execution or
 production deployment is included. New behavior must have execution evidence;
 cluster results are recorded separately from Docker and mocked dispatch.
 
-## Evidence and remaining work
+## Measured evidence
 
-Runtime slice: 13 container test methods exercised compilation, evaluation,
-resources, packages, dependency resolution and failure paths. The argument
-validation fixture was corrected and its focused rerun passed. Application
-integration remains in progress; no cluster or production claims yet.
+- 15 Python unittest methods passed inside the actual Java image. They exercise
+  success/partial credit, compilation failure, empty suites, skips/aborts,
+  initialization failure, JVM exit, trusted-only selection, packages/multiple
+  templates/resources, parameterized/nested/dynamic tests, AST-based public type
+  naming, ad-hoc success/error, timeout and Maven dependency handling.
+- Bootstrap + runtime smoke in Docker: 2/2 passing, 1/2 passing and compilation
+  failure 0/1, including process exit codes and final summaries.
+- The real `WorkerService` and `KubernetesService` ran the same three cases on
+  local Minikube with real Jobs and separate shared source/test mounts. Parsed
+  results matched 2 passes / 0 failures, 1 / 1 and 0 / 1. The disposable test
+  namespace was removed afterwards.
+- Existing application suites passed: 497 API tests, 103 frontend tests and
+  44 runner tests. Production builds and module-specific typechecks passed.
+  The frontend build retains existing hook warnings outside this change.
+- PostgreSQL 16: TypeORM applied the additive migration in a transaction; a
+  second migration run was empty and direct reapplication was safe. Existing
+  Python and Go records survived in both enums and Java records were accepted.
+- Helm lint/render and deployment-script regression checks passed.
+
+The database fixture validates this additive enum upgrade, not the unrelated
+fresh-schema gaps covered by PR #410. There was no production deployment, GHCR
+publication or authenticated browser end-to-end run. Java language-server,
+full Maven/Gradle project builds and generated Java template-parameter helpers
+remain outside scope.

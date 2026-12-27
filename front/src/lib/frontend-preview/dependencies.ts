@@ -38,3 +38,19 @@ export function mergeDependencies(...lists: (string[] | undefined)[]): string[] 
   return [...packages.values()];
 }
 
+
+/** Java dependencies use pinned Maven coordinates rather than npm names. */
+export function mergeDependenciesForWorker(workerType: string, ...lists: (string[] | undefined)[]): string[] {
+  if (workerType !== 'java_default') return mergeDependencies(...lists);
+  const dependencies = new Map<string, string>();
+  for (const value of lists.flatMap((list) => list ?? [])) {
+    const coordinate = value.trim();
+    if (!coordinate) continue;
+    if (!/^[A-Za-z0-9_][A-Za-z0-9_.-]*:[A-Za-z0-9_][A-Za-z0-9_.-]*:[A-Za-z0-9_][A-Za-z0-9_.+-]*$/.test(coordinate)) {
+      throw new Error(`Dependência Maven inválida: ${value}`);
+    }
+    const key = coordinate.split(':').slice(0, 2).join(':');
+    if (!dependencies.has(key)) dependencies.set(key, coordinate);
+  }
+  return [...dependencies.values()];
+}

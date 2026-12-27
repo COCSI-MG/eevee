@@ -1,5 +1,5 @@
 "use client";
-import { mergeDependencies, splitDependencies } from "@/lib/frontend-preview/dependencies";
+import { mergeDependenciesForWorker, splitDependencies } from "@/lib/frontend-preview/dependencies";
 
 import { AssignmentFormProps } from "../../../app/admin/assignments/interface";
 import { Formik, Form } from "formik";
@@ -38,7 +38,7 @@ import { assignmentAlertPolicyValidationSchema } from "./assignment-alert-policy
 const validationSchema = Yup.object({
   dependenciesInput: Yup.string().test("dependencies", "Informe bibliotecas válidas, separadas por vírgula.", function (value) {
     try {
-      mergeDependencies(splitDependencies(value));
+      mergeDependenciesForWorker(this.parent.workerType, splitDependencies(value));
 
       return true;
     } catch { return false; }

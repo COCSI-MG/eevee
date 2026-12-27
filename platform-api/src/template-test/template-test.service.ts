@@ -16,6 +16,7 @@ import { normalizeTemplateImportPaths } from 'src/utils/template-import-path.uti
 const APP_FILE_EXTENSION_BY_WORKER_TYPE: Partial<Record<WorkerType, string>> = {
   [WorkerType.JAVASCRIPT_DEFAULT]: '.js',
   [WorkerType.PYTHON_DEFAULT]: '.py',
+  [WorkerType.JAVA_DEFAULT]: '.java',
 };
 
 const APP_FILE_EXTENSION_DEFAULT = '.ts';
@@ -49,7 +50,8 @@ export class TemplateTestService {
     const extension =
       APP_FILE_EXTENSION_BY_WORKER_TYPE[body.workerType] ??
       APP_FILE_EXTENSION_DEFAULT;
-    const appFileName = `app${extension}`;
+    const appFileName = body.workerType === WorkerType.JAVA_DEFAULT
+      ? 'App.java' : `app${extension}`;
     const templateVariablesLanguage = templateVariablesLanguageForWorker(
       body.workerType,
     );
@@ -65,7 +67,7 @@ export class TemplateTestService {
         templateVariablesLanguage,
       );
 
-    if (body.workerType !== WorkerType.PYTHON_DEFAULT) {
+    if (![WorkerType.PYTHON_DEFAULT, WorkerType.JAVA_DEFAULT].includes(body.workerType)) {
       files[`template-variables${templateVariablesExtension}`] =
         templateVariablesModuleContent;
     }
@@ -76,7 +78,7 @@ export class TemplateTestService {
 
     const workerData: CreateWorkerDto = {
       files: Object.keys(files).length ? files : null,
-      testFilesContent: [normalizeTemplateImportPaths({
+      testFilesContent: [body.workerType === WorkerType.JAVA_DEFAULT ? body.templateContent : normalizeTemplateImportPaths({
         content: body.templateContent,
         ...WORKER_PATHS[body.workerType],
       })],

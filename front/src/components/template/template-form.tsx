@@ -517,7 +517,7 @@ export default function TemplateForm() {
                   <div className="space-y-2">
                     <Label htmlFor="dependencies" className="text-foreground">
                       {TEMPLATE_FORM_TEXT.dependenciesLabel} <br />
-                      {TEMPLATE_FORM_TEXT.dependenciesHelper}
+                      {formik.values.workerType === WorkerType.JAVA_DEFAULT ? "Módulos Maven no formato grupo:artefato:versão, separados por vírgula." : TEMPLATE_FORM_TEXT.dependenciesHelper}
                     </Label>
                     <Input
                       id="dependencies"
@@ -525,7 +525,7 @@ export default function TemplateForm() {
                       onChange={(e) => handleDependenciesChange(e.target.value)}
                       onBlur={(e) => handleDependenciesBlur(e.target.value)}
                       className="bg-primary/20 border-border text-foreground"
-                      placeholder={TEMPLATE_FORM_TEXT.dependenciesPlaceholder}
+                      placeholder={formik.values.workerType === WorkerType.JAVA_DEFAULT ? "org.apache.commons:commons-lang3:3.17.0" : TEMPLATE_FORM_TEXT.dependenciesPlaceholder}
                     />
                     {formik.errors.dependencies && (
                       <div className="text-destructive">

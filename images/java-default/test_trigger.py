@@ -66,6 +66,12 @@ class JavaWorkerTests(unittest.TestCase):
     def test_parameterized_and_nested(self):
         self.execute({"App.java": "class App {}"}, {"validation.java": IMPORTS + "import org.junit.jupiter.params.ParameterizedTest; import org.junit.jupiter.params.provider.ValueSource; class AppTest {@ParameterizedTest @ValueSource(ints={1,2}) void values(int value){assertTrue(value>0);} @Nested class Inner {@Test void nested(){}} }"}, passed=3, failed=0)
 
+    def test_dynamic_tests(self):
+        self.execute({"App.java": "class App {}"}, {"validation.java": IMPORTS + 'class AppTest {@TestFactory java.util.List<DynamicTest> examples(){return java.util.List.of(DynamicTest.dynamicTest("first", () -> assertTrue(true)), DynamicTest.dynamicTest("second", () -> assertTrue(true)));}}'}, passed=2, failed=0)
+
+    def test_public_type_is_parsed_without_matching_comments_or_strings(self):
+        self.execute({"App.java": "class App {}"}, {"validation.java": '/* public class WrongName {} */\n' + IMPORTS + 'public class ActualTest {String sample="public class AnotherWrongName {}"; @Test void result(){assertTrue(true);}}'}, passed=1, failed=0)
+
     def test_adhoc_and_runtime_error(self):
         for body, failed, message in [('System.out.println("hello Java");', 0, "hello Java"), ('throw new RuntimeException("boom");', 1, "boom")]:
             with self.subTest(body=body):

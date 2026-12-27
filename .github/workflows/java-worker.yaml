@@ -1,0 +1,41 @@
+name: Java worker
+
+on:
+  pull_request:
+    paths:
+      - 'images/java-default/**'
+      - 'images/worker-bootstrap/**'
+      - '.github/workflows/java-worker.yaml'
+  workflow_call:
+    inputs:
+      publish:
+        type: boolean
+        default: false
+
+jobs:
+  worker:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set image reference
+        run: echo "WORKER_IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/worker-java-default-img:latest" >> "$GITHUB_ENV"
+      - name: Build worker and bootstrap
+        run: |
+          docker build -t "$WORKER_IMAGE" images/java-default
+          docker build -t eevee-worker-bootstrap:latest images/worker-bootstrap
+      - name: Execution regression tests in the Java image
+        run: docker run --rm -v "$PWD/images/java-default:/tests:ro" -w /tests --entrypoint python3 "$WORKER_IMAGE" -m unittest -v test_trigger.py
+      - name: Bootstrap and grading smoke tests
+        run: python3 images/java-default/smoke.py "$WORKER_IMAGE"
+      - uses: docker/login-action@v3
+        if: inputs.publish
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish Java worker
+        if: inputs.publish
+        run: docker push "$WORKER_IMAGE"

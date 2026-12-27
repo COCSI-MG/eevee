@@ -206,6 +206,7 @@ diagnostics:
 # Kubernetes Jobs). These values are consumed only by assignment-runner.
 # -----------------------------------------------------------------------------
 workerImages:
+  javaDefault: ghcr.io/cocsi-mg/worker-java-default-img:latest
   bootstrap: ghcr.io/cocsi-mg/eevee-worker-bootstrap:latest
   nodeDefault: ghcr.io/cocsi-mg/worker-node-default-img:latest
   javascriptDefault: ghcr.io/cocsi-mg/worker-node-javascript-default-img:latest

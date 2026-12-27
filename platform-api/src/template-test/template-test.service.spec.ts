@@ -29,6 +29,16 @@ describe('TemplateTestService', () => {
     );
   });
 
+  it('previews Java as App.java without adding TypeScript files or rewriting imports', async () => {
+    const content = 'import org.junit.jupiter.api.Test; class AppTest {}';
+    await service.run({ classId: 1, workerType: WorkerType.JAVA_DEFAULT,
+      applicationFileContent: 'public class App {}', templateContent: content,
+    });
+    const data = executionRequestService.execute.mock.calls[0][0].workerData;
+    expect(data.files).toEqual({ 'App.java': 'public class App {}' });
+    expect(data.testFilesContent).toEqual([content]);
+  });
+
   it('uses the assignment import paths and writes the application under src', async () => {
     await service.run({
       classId: 1,

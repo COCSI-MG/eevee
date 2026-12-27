@@ -6,6 +6,8 @@ on:
       - main
     paths:
       - "assignment-runner/**"
+      - "images/java-default/**"
+      - ".github/workflows/java-worker.yaml"
       - "images/node/postgresql/**"
       - "images/node/node-default/**"
       - "images/node/nest.js/**"
@@ -35,8 +37,17 @@ jobs:
     with:
       publish: true
 
+  java-worker:
+    needs: validate
+    uses: ./.github/workflows/java-worker.yaml
+    permissions:
+      contents: read
+      packages: write
+    with:
+      publish: true
+
   build-and-deploy:
-    needs: [validate, postgresql-workers]
+    needs: [validate, postgresql-workers, java-worker]
     runs-on: ubuntu-latest
     concurrency:
       group: eevee-production-deploy
@@ -98,6 +109,7 @@ jobs:
             bash "$CHART_WORKDIR/scripts/deploy-release.sh" \
               --set-string assignmentRunner.image.repository="${{ env.REGISTRY }}/${{ env.ASSIGNMENT_RUNNER_IMAGE }}" \
               --set-string assignmentRunner.image.tag='${{ github.sha }}' \
+              --set-string workerImages.javaDefault="${{ steps.worker-registry.outputs.namespace }}/worker-java-default-img:latest" \
               --set-string workerImages.nodeDefaultPostgresql="${{ steps.worker-registry.outputs.namespace }}/worker-node-default-postgresql-img:latest" \
               --set-string workerImages.nodeNestjsPostgresql="${{ steps.worker-registry.outputs.namespace }}/worker-nestjs-postgresql-img:latest"
             if ! kubectl rollout status deployment/assignment-runner-deployment -n eevee-cefetrj --timeout=5m; then
